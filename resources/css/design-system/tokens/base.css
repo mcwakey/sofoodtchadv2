@@ -1,0 +1,58 @@
+/* SoFood Tchad — minimal base layer. Tokens do the work; this only sets
+   document defaults, link colours and the RTL logical-property posture. */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--background-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-m-size);
+  line-height: var(--text-body-m-line);
+  font-weight: var(--weight-regular);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: var(--weight-bold); color: var(--text-primary); text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+
+a { color: var(--text-link); text-decoration-color: color-mix(in srgb, var(--text-link) 35%, transparent); text-underline-offset: 3px; transition: color var(--duration-fast) var(--ease-standard); }
+a:hover { color: var(--text-link-hover); text-decoration-color: currentColor; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* Inverse surfaces. Put .sf-on-inverse on any element whose background is forest
+   green, dark green or a photo scrim: headings, body copy and links then resolve
+   from the inverse ramp instead of inheriting the light-surface defaults.
+   This is the ONLY sanctioned way to type on dark — no per-element color:#fff. */
+.sf-on-inverse { color: var(--text-inverse); }
+.sf-on-inverse h1, .sf-on-inverse h2, .sf-on-inverse h3,
+.sf-on-inverse h4, .sf-on-inverse h5, .sf-on-inverse h6 { color: var(--text-inverse-strong); }
+.sf-on-inverse p, .sf-on-inverse li, .sf-on-inverse dd { color: var(--text-inverse-muted); }
+.sf-on-inverse strong, .sf-on-inverse b { color: var(--text-inverse-strong); }
+.sf-on-inverse a:not([class]) { color: var(--text-inverse-link); }
+.sf-on-inverse a:not([class]):hover { color: var(--sf-gold-200, var(--text-inverse-strong)); }
+.sf-on-inverse :focus-visible { outline-color: var(--sf-gold-300); }
+/* Anything that re-establishes a light surface inside an inverse block opts back out. */
+.sf-on-inverse .sf-on-surface { color: var(--text-primary); }
+.sf-on-inverse .sf-on-surface h1, .sf-on-inverse .sf-on-surface h2, .sf-on-inverse .sf-on-surface h3,
+.sf-on-inverse .sf-on-surface h4, .sf-on-inverse .sf-on-surface h5, .sf-on-inverse .sf-on-surface h6 { color: var(--text-primary); }
+.sf-on-inverse .sf-on-surface p, .sf-on-inverse .sf-on-surface li { color: var(--text-secondary); }
+
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Directional icons mirror in RTL; brand marks and product photography never do. */
+[dir="rtl"] .sf-icon-directional { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

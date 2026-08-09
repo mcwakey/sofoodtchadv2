@@ -1,0 +1,88 @@
+/* SoFood Tchad — type scale.
+   Manrope carries all UI and body copy in FR/EN. Fraunces is reserved for a small number
+   of large editorial headlines. Arabic swaps the whole stack to Noto Sans Arabic.
+   The handwritten expression in the brand belongs to the wordmark ONLY — never to type. */
+:root {
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-arabic: "Noto Sans Arabic", "Manrope", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+
+  /* Display — Fraunces optional, Manrope default */
+  --text-display-xl-size: 4.5rem;   /* 72px, clamps to 40px on mobile */
+  --text-display-xl-line: 1.04;
+  --text-display-xl-tracking: -0.03em;
+  --text-display-l-size: 3.5rem;    /* 56px */
+  --text-display-l-line: 1.08;
+  --text-display-l-tracking: -0.025em;
+
+  --text-h1-size: 3rem;             /* 48px */
+  --text-h1-line: 1.12;
+  --text-h1-tracking: -0.022em;
+  --text-h2-size: 2.25rem;          /* 36px */
+  --text-h2-line: 1.18;
+  --text-h2-tracking: -0.018em;
+  --text-h3-size: 1.75rem;          /* 28px */
+  --text-h3-line: 1.24;
+  --text-h3-tracking: -0.014em;
+  --text-h4-size: 1.375rem;         /* 22px */
+  --text-h4-line: 1.32;
+  --text-h4-tracking: -0.01em;
+  --text-h5-size: 1.125rem;         /* 18px */
+  --text-h5-line: 1.4;
+  --text-h5-tracking: -0.005em;
+
+  --text-body-l-size: 1.125rem;     /* 18px */
+  --text-body-l-line: 1.66;
+  --text-body-m-size: 1rem;         /* 16px */
+  --text-body-m-line: 1.62;
+  --text-body-s-size: 0.875rem;     /* 14px */
+  --text-body-s-line: 1.58;
+
+  --text-label-l-size: 1rem;
+  --text-label-l-line: 1.25;
+  --text-label-m-size: 0.875rem;
+  --text-label-m-line: 1.25;
+  --text-label-s-size: 0.8125rem;   /* 13px */
+  --text-label-s-line: 1.25;
+  --text-label-tracking: 0.005em;
+
+  --text-caption-size: 0.75rem;     /* 12px */
+  --text-caption-line: 1.45;
+  --text-caption-tracking: 0.01em;
+
+  /* Eyebrow — the one place SoFood uses uppercase */
+  --text-eyebrow-size: 0.75rem;
+  --text-eyebrow-tracking: 0.14em;
+  --text-eyebrow-weight: 700;
+
+  /* Responsive display sizes (fluid between mobile-lg and desktop) */
+  --text-display-xl-fluid: clamp(2.5rem, 1.2rem + 5.4vw, 4.5rem); /* @kind spacing */
+  --text-display-l-fluid: clamp(2.125rem, 1.2rem + 3.8vw, 3.5rem); /* @kind spacing */
+  --text-h1-fluid: clamp(1.875rem, 1.2rem + 2.8vw, 3rem); /* @kind spacing */
+  --text-h2-fluid: clamp(1.5rem, 1.1rem + 1.7vw, 2.25rem); /* @kind spacing */
+  --text-h3-fluid: clamp(1.3125rem, 1.1rem + 0.9vw, 1.75rem); /* @kind spacing */
+}
+
+/* Arabic locale: swap the family, relax line-height, drop negative tracking. */
+[lang="ar"],
+[dir="rtl"] {
+  --font-sans: var(--font-arabic);
+  --font-display: var(--font-arabic);
+  --text-display-xl-tracking: 0;
+  --text-display-l-tracking: 0;
+  --text-h1-tracking: 0;
+  --text-h2-tracking: 0;
+  --text-h3-tracking: 0;
+  --text-h4-tracking: 0;
+  --text-h5-tracking: 0;
+  --text-eyebrow-tracking: 0;
+  --text-body-m-line: 1.8;
+  --text-body-l-line: 1.85;
+}

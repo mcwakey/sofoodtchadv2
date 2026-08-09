@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'title' => 'Blog',
+    'subtitle' => 'Dernières nouvelles et mises à jour',
+    'page_title' => 'Blog & Actualités',
+    'page_subtitle' => 'Restez informé de nos dernières actualités et annonces',
+    'latest_posts' => 'Derniers articles',
+    'all_posts' => 'Tous les articles',
+    'read_more' => 'Lire la suite',
+    'published_on' => 'Publié le',
+    'by_author' => 'par',
+    'by' => 'Par',
+    'categories' => 'Catégories',
+    'tags' => 'Tags',
+    'share' => 'Partager',
+    'related_posts' => 'Articles similaires',
+    'no_posts' => 'Aucun article trouvé.',
+    'search_posts' => 'Rechercher des articles...',
+    'back_to_blog' => 'Retour au blog',
+    'gallery' => 'Galerie',
+    'news' => 'Actualités',
+    'stay_in_the_loop' => 'Restez informé',
+    'newsletter_description' => 'Abonnez-vous à notre newsletter pour recevoir les dernières recettes, conseils et actualités de Sofoodtchad.',
+    'subscribe' => 'S\'abonner',
+];

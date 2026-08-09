@@ -1,0 +1,225 @@
+/* SoFood Tchad — colour primitives + semantic tokens.
+   Primitives are sampled from the real artwork:
+     #294E2D  wordmark green (logo lettering)
+     #2D4F36  logo swoosh green
+     #7B4D2B  "TCHAD" brown / cashew-nut glyph
+     #A1B945  logo leaf green
+     #2C8458  packaging green   (Naturelles)
+     #B07034  packaging ochre   (Grillées)
+     #A8484C  packaging burgundy(Torréfiées)
+     #D4AC54  packaging gold band
+   Never bind a component to a primitive where a semantic token exists. */
+:root {
+  /* ---- Forest green — the SoFood identity anchor (700 is the logo green) ---- */
+  --sf-green-50: #f2f6f1;
+  --sf-green-100: #e2ece0;
+  --sf-green-200: #c4d8c1;
+  --sf-green-300: #9dbd99;
+  --sf-green-400: #6f9d6c;
+  --sf-green-500: #4a7f4b;
+  --sf-green-600: #366439;
+  --sf-green-700: #294e2d; /* exact logo lettering */
+  --sf-green-800: #1f3c23;
+  --sf-green-900: #152a18;
+  --sf-green-950: #0d1a10;
+
+  /* ---- Fresh green — the packaging "Naturelles" green (#2C8458).
+     A SUPPORTING agricultural green: accents, product marks, motifs, soft surfaces.
+     It never replaces Forest as the primary action colour (see accessibility card). ---- */
+  --sf-fresh-50: #eff8f3;
+  --sf-fresh-100: #d6ecdf;
+  --sf-fresh-200: #aed8c1;
+  --sf-fresh-300: #79bd9c;
+  --sf-fresh-400: #479e76;
+  --sf-fresh-500: #2c8458; /* exact packaging green */
+  --sf-fresh-600: #236e49;
+  --sf-fresh-700: #1c583b;
+  --sf-fresh-800: #16442e;
+  --sf-fresh-900: #0d2b1d;
+
+  /* ---- Leaf green — the logo leaves; highlights, not surfaces ---- */
+  --sf-leaf-100: #f0f4dd;
+  --sf-leaf-300: #cbdb8f;
+  --sf-leaf-500: #a1b945; /* exact logo leaf */
+  --sf-leaf-700: #6f8228;
+  --sf-leaf-900: #3f4b16;
+
+  /* ---- Warm gold — packaging band; restraint required ---- */
+  --sf-gold-50: #fdf8ec;
+  --sf-gold-100: #faeecf;
+  --sf-gold-200: #f0dba3;
+  --sf-gold-300: #e4c67c;
+  --sf-gold-500: #d4ac54; /* exact packaging gold */
+  --sf-gold-600: #b98f38;
+  --sf-gold-700: #8f6c24; /* AA text on cream */
+  --sf-gold-900: #4f3b12;
+
+  /* ---- Earth brown — "TCHAD" wordmark, cashew shell, roast ---- */
+  --sf-earth-100: #f4ece4;
+  --sf-earth-300: #cfae8f;
+  --sf-earth-500: #a06b3c;
+  --sf-earth-700: #7b4d2b; /* exact "TCHAD" brown */
+  --sf-earth-900: #402715;
+
+  /* ---- Cream / neutral — warm, never pure grey ---- */
+  --sf-cream-50: #fdfbf7;
+  --sf-cream-100: #f8f4ec;
+  --sf-cream-200: #efe8dc;
+  --sf-neutral-300: #ddd5c7;
+  --sf-neutral-400: #bdb4a5;
+  --sf-neutral-500: #8f887c;
+  --sf-neutral-600: #6b665c;
+  --sf-neutral-700: #4c4842;
+  --sf-neutral-800: #322f2b;
+  --sf-neutral-900: #1e1c1a;
+  --sf-neutral-950: #121110;
+  --sf-white: #ffffff;
+
+  /* ---- Product family accents (from packaging) ---- */
+  --sf-product-natural: #2c8458;
+  --sf-product-natural-soft: #e4f1ea;
+  --sf-product-roasted: #b07034;
+  --sf-product-roasted-soft: #f7ebdd;
+  --sf-product-toasted: #a8484c;
+  --sf-product-toasted-soft: #f7e6e6;
+  --sf-product-export: #294e2d;
+  --sf-product-export-soft: #e2ece0;
+
+  /* ---- Status ---- */
+  --sf-success-500: #2c8458;
+  --sf-success-700: #1d5d3d;
+  --sf-success-soft: #e4f1ea;
+  --sf-warning-500: #d4ac54;
+  --sf-warning-700: #8f6c24;
+  --sf-warning-soft: #fdf3dd;
+  --sf-error-500: #c0392f;
+  --sf-error-700: #8f2a22;
+  --sf-error-soft: #fbe9e7;
+  --sf-info-500: #2f6f86;
+  --sf-info-700: #21525f;
+  --sf-info-soft: #e6f0f4;
+
+  /* ================= BRAND ================= */
+  /* One primitive must not become every semantic token. These name the identity;
+     the semantic layer below decides where each one is actually allowed to appear. */
+  --brand-logo-green: var(--sf-green-700);  /* #294E2D — canonical, from the wordmark */
+  --brand-forest: var(--sf-green-700);
+  --brand-forest-deep: var(--sf-green-900);
+  --brand-fresh-green: var(--sf-fresh-500); /* #2C8458 — supporting */
+  --brand-primary: var(--brand-forest);
+  --brand-secondary: var(--brand-fresh-green);
+  --brand-accent: var(--sf-gold-500);
+
+  /* ================= SEMANTIC ================= */
+  --background-primary: var(--sf-cream-50);
+  --background-secondary: var(--sf-cream-100);
+  --background-tertiary: var(--sf-cream-200);
+  --background-brand: var(--sf-green-700);
+  --background-inverse: var(--sf-neutral-950);
+
+  --surface-page: var(--sf-cream-50);
+  --surface-primary: var(--sf-white);
+  --surface-secondary: var(--sf-cream-100);
+  --surface-default: var(--sf-white);
+  --surface-soft: var(--sf-cream-100);
+  --surface-elevated: var(--sf-white);
+  --surface-brand: var(--sf-green-700);
+  /* Soft brand tint is FRESH, not forest — it is what keeps light sections from
+     reading as another wash of dark green. */
+  --surface-brand-soft: var(--sf-fresh-50);
+  --surface-fresh-soft: var(--sf-fresh-100);
+  --surface-inverse: var(--sf-neutral-950);
+  --surface-overlay: rgba(30, 28, 26, 0.56);
+
+  --text-primary: var(--sf-neutral-900);
+  --text-secondary: var(--sf-neutral-600);
+  --text-tertiary: var(--sf-neutral-500);
+  /* Inverse ramp — the single source of truth for type on forest green,
+     dark green and photography scrims. Never hand-write #fff in a page. */
+  --text-inverse: var(--sf-cream-50);
+  --text-inverse-strong: #ffffff;
+  --text-inverse-muted: var(--sf-neutral-300);
+  --text-inverse-link: var(--sf-gold-300);
+  --text-muted: var(--sf-neutral-500);
+  --text-brand: var(--sf-green-700);
+  /* Fresh green is the SECONDARY brand voice in text: eyebrows, small marks,
+     icon accents. AA on cream at 5.9:1 — never used for body copy. */
+  --text-brand-fresh: var(--sf-fresh-700);
+  --text-accent: var(--sf-gold-700);
+  --text-link: var(--sf-green-700);
+  --text-link-hover: var(--sf-fresh-600);
+
+  --border-subtle: var(--sf-cream-200);
+  --border-default: var(--sf-neutral-300);
+  --border-strong: var(--sf-neutral-500);
+  --border-brand: var(--sf-green-700);
+  --border-focus: var(--sf-green-600);
+
+  --action-primary: var(--sf-green-700);
+  --action-primary-hover: var(--sf-green-800);
+  --action-primary-active: var(--sf-green-900);
+  --action-primary-pressed: var(--sf-green-900);
+  --action-primary-disabled: var(--sf-neutral-300);
+  --action-primary-text: var(--sf-cream-50);
+  --action-secondary: var(--sf-cream-200);
+  --action-secondary-hover: var(--sf-neutral-300);
+  --action-secondary-pressed: var(--sf-neutral-400);
+  --action-secondary-text: var(--sf-green-800);
+  --action-accent: var(--sf-gold-500);
+  --action-accent-hover: var(--sf-gold-600);
+  --action-accent-text: var(--sf-green-900);
+  --action-disabled: var(--sf-neutral-300);
+  --action-disabled-text: var(--sf-neutral-500);
+
+  --status-success: var(--sf-success-500);
+  --status-warning: var(--sf-warning-500);
+  --status-error: var(--sf-error-500);
+  --status-info: var(--sf-info-500);
+
+  --focus-ring: 0 0 0 3px rgba(54, 100, 57, 0.32);
+  --focus-ring-color: var(--sf-green-600);
+
+  /* Accent surfaces used to break up green: icon chips, timeline rails, marks. */
+  --accent-icon: var(--sf-fresh-700);
+  --accent-icon-surface: var(--sf-fresh-100);
+}
+
+/* Dark surfaces — used for footers, export/B2B bands and the optional dark theme. */
+[data-theme="dark"] {
+  --background-primary: var(--sf-green-950);
+  --background-secondary: var(--sf-neutral-950);
+  --background-tertiary: var(--sf-neutral-900);
+  --surface-default: var(--sf-neutral-900);
+  --surface-soft: var(--sf-neutral-800);
+  --surface-elevated: var(--sf-neutral-800);
+  --surface-brand-soft: rgba(41, 78, 45, 0.4);
+  --text-primary: var(--sf-cream-50);
+  --text-secondary: var(--sf-neutral-400);
+  --text-tertiary: var(--sf-neutral-500);
+  --text-inverse: var(--sf-neutral-950);
+  /* On a dark theme the inverse ramp still means "on a dark/brand surface",
+     so it keeps pointing at the light values — it is surface-relative, not theme-relative. */
+  --text-inverse-strong: #ffffff;
+  --text-inverse-muted: var(--sf-neutral-400);
+  --text-inverse-link: var(--sf-gold-300);
+  --text-brand: var(--sf-leaf-300);
+  --text-brand-fresh: var(--sf-fresh-300);
+  --text-muted: var(--sf-neutral-500);
+  --surface-page: var(--sf-green-950);
+  --surface-primary: var(--sf-neutral-900);
+  --surface-secondary: var(--sf-neutral-800);
+  --surface-inverse: var(--sf-cream-50);
+  --accent-icon: var(--sf-fresh-300);
+  --accent-icon-surface: rgba(44, 132, 88, 0.18);
+  --text-link: var(--sf-leaf-300);
+  --text-link-hover: var(--sf-leaf-100);
+  --border-subtle: var(--sf-neutral-800);
+  --border-default: var(--sf-neutral-700);
+  --border-strong: var(--sf-neutral-600);
+  --action-primary: var(--sf-green-500);
+  --action-primary-hover: var(--sf-green-400);
+  --action-primary-active: var(--sf-green-600);
+  --action-primary-text: var(--sf-green-950);
+  --action-secondary: var(--sf-neutral-800);
+  --action-secondary-text: var(--sf-cream-100);
+}

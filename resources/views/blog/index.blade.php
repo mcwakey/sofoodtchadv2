@@ -1,0 +1,21 @@
+@extends('layouts.app')
+@section('title', __('site.blog.title').' — '.__('site.brand.name'))
+@section('meta_description', __('site.blog.intro'))
+
+@section('content')
+<section class="sf-section sf-section--sm"><div class="sf-container sf-stack">
+    <nav class="sf-breadcrumb" aria-label="{{ __('site.nav.blog') }}"><a href="{{ route('home') }}">{{ __('site.nav.home') }}</a><span class="sf-breadcrumb__sep"><i data-lucide="chevron-right" class="sf-icon-directional"></i></span><span aria-current="page">{{ __('site.nav.blog') }}</span></nav>
+    <div class="sf-blog-heading"><x-section-heading :eyebrow="__('site.blog.eyebrow')" :title="__('fidelity.blog.title')" :intro="__('fidelity.blog.intro')" as="h1" swoosh /><form class="sf-blog-search" method="get" action="{{ route('blog.index') }}"><label class="sf-field"><span class="sf-visually-hidden">{{ __('site.common.search') }}</span><span class="sf-inputgroup"><i class="sf-inputgroup__icon" data-lucide="search"></i><input class="sf-input" type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('fidelity.blog.search') }}">@if(request('type'))<input type="hidden" name="type" value="{{ request('type') }}">@endif</span></label></form></div>
+    <nav class="sf-blog-filters" aria-label="{{ __('site.products.type') }}"><a class="sf-filter-pill" href="{{ route('blog.index', array_filter(['q'=>request('q')])) }}" @if(!request('type')) aria-current="page" @endif>{{ __('fidelity.blog.all') }}</a><a class="sf-filter-pill" href="{{ route('blog.index', array_filter(['type'=>'blog','q'=>request('q')])) }}" @if(request('type')==='blog') aria-current="page" @endif>{{ __('site.blog.blog') }}</a><a class="sf-filter-pill" href="{{ route('blog.index', array_filter(['type'=>'news','q'=>request('q')])) }}" @if(request('type')==='news') aria-current="page" @endif>{{ __('site.blog.news') }}</a></nav>
+</div></section>
+
+@php($featured = $posts->first())
+@if($featured && !request()->filled('q') && !request()->filled('type'))<section class="sf-section sf-section--sm"><div class="sf-container"><article class="sf-card sf-card--horizontal sf-featured-article"><a class="sf-card__media sf-featured-article__media" href="{{ route('blog.show', $featured->slug) }}">@if($featured->image_url)<img src="{{ $featured->image_url }}" alt="" width="900" height="620">@else<span class="sf-card__empty-media"><i data-lucide="newspaper"></i></span>@endif</a><div class="sf-card__body sf-featured-article__body"><div class="sf-cluster"><span class="sf-badge sf-badge--gold">{{ __('site.blog.featured') }}</span><span class="sf-badge sf-badge--brand">{{ __('site.blog.'.$featured->type) }}</span></div><h2 class="sf-featured-article__title"><a href="{{ route('blog.show', $featured->slug) }}">{{ clean_public_title($featured->title) }}</a></h2>@if($featured->excerpt)<p class="sf-featured-article__excerpt">{{ $featured->excerpt }}</p>@endif<time class="sf-article-card__date" datetime="{{ $featured->published_at?->toDateString() }}">{{ __('site.common.published_on', ['date' => $featured->published_at?->locale(app()->getLocale())->translatedFormat('j F Y')]) }}</time><span><x-button href="{{ route('blog.show', $featured->slug) }}" variant="outline" icon="{{ app()->getLocale()==='ar'?'arrow-left':'arrow-right' }}">{{ __('site.common.read_more') }}</x-button></span></div></article></div></section>@endif
+
+<section class="sf-section sf-section--sm"><div class="sf-container sf-stack sf-stack--lg">
+    @if($posts->isEmpty())<div class="sf-empty"><div class="sf-empty__icon"><i data-lucide="newspaper"></i></div><h2 class="sf-empty__title">{{ __('site.blog.none') }}</h2></div>@else<div class="sf-grid sf-grid--2 sf-blog-grid">@foreach($posts as $post)@if(!$featured || request()->filled('q') || request()->filled('type') || $post->id !== $featured->id)<x-article-card :post="$post" />@endif @endforeach</div>@endif
+    @if($posts->hasPages())<div class="sf-pagination-wrap">{{ $posts->withQueryString()->links() }}</div>@endif
+</div></section>
+
+<section class="sf-section sf-section--sm sf-section--tail"><div class="sf-container"><x-newsletter :title="__('fidelity.newsletter.title')" :description="__('fidelity.newsletter.blog_description')" /></div></section>
+@endsection

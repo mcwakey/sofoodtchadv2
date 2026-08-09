@@ -1,0 +1,57 @@
+@extends('layouts.app')
+
+@section('title', __('site.home.title').' — '.__('site.brand.name'))
+@section('meta_description', __('site.home.intro'))
+
+@section('content')
+<section class="sf-hero">
+    <picture class="sf-hero__media"><source media="(max-width: 767px)" srcset="{{ optimized_photo('hero-08.jpg', 768) }}"><img src="{{ optimized_photo('hero-08.jpg', 1800) }}" alt="" width="1800" height="1200" fetchpriority="high"></picture>
+    <div class="sf-hero__scrim"></div>
+    <div class="sf-container"><div class="sf-hero__content sf-stack">
+        <p class="sf-eyebrow sf-eyebrow--inverse">SoFood SoGood</p>
+        <h1 class="sf-hero__title">{{ __('site.home.title') }}</h1>
+        <p class="sf-hero__intro">{{ __('site.home.intro') }}</p>
+        <div class="sf-cluster"><x-button href="{{ route('products.index') }}" variant="accent" size="lg">{{ __('site.common.discover') }} {{ mb_strtolower(__('site.nav.products')) }}</x-button><x-button href="{{ route('about') }}#savoir-faire" variant="inverse" size="lg">{{ __('site.nav.craft') }}</x-button></div>
+    </div></div>
+</section>
+
+<section class="sf-section sf-section--md"><div class="sf-container sf-split sf-home-about">
+    <div class="sf-editorial-media"><img src="{{ optimized_photo('hero-09.jpg', 1200) }}" alt="Pommes de cajou sur l’arbre" loading="lazy" width="1200" height="900"></div>
+    <div class="sf-stack sf-stack--lg">
+        <x-section-heading :eyebrow="__('fidelity.home.about_eyebrow')" :title="__('fidelity.home.about_title')" :intro="__('fidelity.home.about_intro')" swoosh />
+        <div class="sf-feature-grid">@foreach([['sparkles',0],['leaf',1],['heart-handshake',2],['award',3]] as [$icon,$index])<article class="sf-card sf-card--soft"><div class="sf-card__body"><div class="sf-feature-card__icon"><i data-lucide="{{ $icon }}"></i></div><h3 class="sf-card__title">{{ __('fidelity.home.benefits')[$index] }}</h3></div></article>@endforeach</div>
+        <span><x-button href="{{ route('about') }}" variant="outline" icon="{{ app()->getLocale() === 'ar' ? 'arrow-left' : 'arrow-right' }}">{{ __('site.common.learn_more') }}</x-button></span>
+    </div>
+</div></section>
+
+@if($products->isNotEmpty())
+<section class="sf-section sf-section--soft"><div class="sf-container sf-stack sf-stack--lg">
+    <x-section-heading :eyebrow="__('fidelity.home.products_eyebrow')" :title="__('fidelity.home.products_title')" :intro="__('fidelity.home.products_intro')" swoosh />
+    <div class="sf-grid sf-grid--3">@foreach($products->take(3) as $product)<x-product-card :product="$product" />@endforeach</div>
+    <div class="sf-cluster sf-cluster--center"><x-button href="{{ route('products.index') }}" variant="outline">{{ __('site.common.view_all') }} {{ mb_strtolower(__('site.nav.products')) }}</x-button></div>
+</div></section>
+@endif
+
+@if($processSteps->isNotEmpty())
+<section class="sf-section"><div class="sf-container sf-stack sf-stack--lg">
+    <x-section-heading :eyebrow="__('fidelity.home.production_eyebrow')" :title="__('fidelity.home.production_title')" :intro="__('fidelity.home.production_intro')" swoosh />
+    <div class="sf-grid sf-grid--4 sf-process-grid">@foreach($processSteps as $step)<article class="sf-card sf-card--soft sf-process-card"><div class="sf-card__body"><span class="sf-process-card__step">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><h3 class="sf-card__title">{{ $step->title }}</h3><p class="sf-card__text">{{ $step->description }}</p></div></article>@endforeach</div>
+</div></section>
+@endif
+
+<x-partner-signature :partners="$partners" :eyebrow="__('fidelity.partner_signature.eyebrow')" :title="__('fidelity.partner_signature.title')" :intro="__('fidelity.partner_signature.intro')" />
+
+@if($posts->isNotEmpty())
+<section class="sf-section sf-section--md"><div class="sf-container sf-stack sf-stack--lg">
+    <div class="sf-cluster sf-cluster--between sf-align-end"><x-section-heading :eyebrow="__('fidelity.home.news_eyebrow')" :title="__('fidelity.home.news_title')" /><x-button href="{{ route('blog.index') }}" variant="link">{{ __('site.common.view_all') }}</x-button></div>
+    <div class="sf-grid sf-grid--3">@foreach($posts as $post)<x-article-card :post="$post" />@endforeach</div>
+</div></section>
+@endif
+
+<section class="sf-section sf-section--sm"><div class="sf-container"><div class="sf-contact-cta">
+    <img src="{{ optimized_photo('hero-02.jpg', 1200) }}" alt="" loading="lazy"><span class="sf-scrim-photo"></span>
+    <div class="sf-contact-cta__content"><x-section-heading :eyebrow="__('fidelity.home.cta_eyebrow')" :title="__('fidelity.home.cta_title')" :intro="__('fidelity.home.cta_text')" inverse center /><div class="sf-cluster sf-cluster--center"><x-button href="{{ route('partners.become-distributor') }}" variant="accent" size="lg">{{ __('site.common.become_distributor') }}</x-button><x-button href="https://wa.me/{{ preg_replace('/\D+/', '', setting('contact_whatsapp', '+235 66 29 32 20')) }}" variant="whatsapp" size="lg" external>{{ __('site.common.whatsapp') }}</x-button></div></div>
+</div></div></section>
+
+<section class="sf-section sf-section--sm sf-section--tail"><div class="sf-container"><x-newsletter :description="__('fidelity.newsletter.description')" /></div></section>
+@endsection

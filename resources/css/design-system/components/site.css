@@ -1,0 +1,83 @@
+/* Site-level signature sections. */
+
+.sf-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Partner signature — cinematic homepage credibility moment.
+   Photograph is delivered by breakpoint through CSS custom properties, so no
+   oversized source is ever downloaded on mobile. */
+.sf-partner-signature {
+  position: relative; isolation: isolate; overflow: hidden;
+  background-image: var(--sf-ps-img-sm);
+  background-size: cover; background-position: var(--sf-ps-focus, 72% 50%); background-repeat: no-repeat;
+  padding-block: var(--space-16);
+}
+/* Narrow viewports crop a very tall slice out of a landscape frame — pull the
+   focal point back so the crop keeps the workers and the sorting table. */
+@media (max-width: 767px) {
+  .sf-partner-signature { background-position: 48% 38%; }
+}
+/* Deep forest treatment — dense enough for AA type, open enough to keep the
+   photograph's texture readable. */
+.sf-partner-signature::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(21, 42, 24, 0.34) 0%, rgba(21, 42, 24, 0) 34%),
+    /* Lower scrim: the partner row and CTA are small type, so the bottom half
+       carries more density while the upper half keeps the photograph open. */
+    linear-gradient(to top, rgba(21, 42, 24, 0.50) 0%, rgba(21, 42, 24, 0.44) 35%, rgba(21, 42, 24, 0.30) 60%, rgba(21, 42, 24, 0) 88%),
+    linear-gradient(105deg, rgba(41, 78, 45, 0.86) 0%, rgba(41, 78, 45, 0.76) 46%, rgba(41, 78, 45, 0.70) 100%);
+}
+[dir="rtl"] .sf-partner-signature::before { background:
+  linear-gradient(to bottom, rgba(21, 42, 24, 0.34) 0%, rgba(21, 42, 24, 0) 34%),
+  linear-gradient(to top, rgba(21, 42, 24, 0.50) 0%, rgba(21, 42, 24, 0.44) 35%, rgba(21, 42, 24, 0.30) 60%, rgba(21, 42, 24, 0) 88%),
+  linear-gradient(255deg, rgba(41, 78, 45, 0.86) 0%, rgba(41, 78, 45, 0.76) 46%, rgba(41, 78, 45, 0.70) 100%); }
+
+.sf-partner-signature__inner { position: relative; max-width: var(--container-max); margin-inline: auto; padding-inline: var(--gutter-mobile); display: flex; flex-direction: column; gap: var(--space-10); }
+.sf-partner-signature__head { display: flex; flex-direction: column; gap: var(--space-4); max-width: 60ch; }
+.sf-partner-signature__title { font-family: var(--font-display); font-size: clamp(38px, 5.2vw, 68px); line-height: 1.04; letter-spacing: -0.02em; font-weight: var(--weight-semibold); }
+.sf-partner-signature__intro { font-size: var(--text-body-l-size); line-height: var(--text-body-l-line); max-width: 46ch; color: var(--text-inverse-strong); }
+
+.sf-partner-signature__strip { display: grid; grid-template-columns: 1fr; border-top: 1px solid rgba(212, 168, 83, 0.42); }
+.sf-partner-sig-item { position: relative; display: flex; flex-direction: column; gap: 4px; padding: var(--space-5) var(--space-1); text-decoration: none; color: inherit; border-bottom: 1px solid rgba(212, 168, 83, 0.24); transition: transform var(--duration-base) var(--ease-standard); }
+.sf-partner-sig-item__index { font-size: var(--text-label-s-size); font-weight: var(--weight-bold); letter-spacing: .14em; color: var(--sf-gold-300); text-shadow: 0 1px 2px rgba(21, 42, 24, 0.55); }
+.sf-partner-sig-item__name { font-family: var(--font-sans); font-size: clamp(19px, 1.55vw, 23px); line-height: 1.25; letter-spacing: -0.01em; font-weight: var(--weight-semibold); color: var(--text-inverse-strong); }
+.sf-partner-sig-item__role { font-size: var(--text-caption-size); text-transform: uppercase; letter-spacing: .1em; font-weight: var(--weight-semibold); color: var(--sf-cream-50, #fdfbf7); opacity: 1; }
+.sf-partner-sig-item__rule { position: absolute; inset-inline-start: 0; bottom: -1px; height: 2px; width: 0; background: var(--sf-gold-500); transition: width var(--duration-base) var(--ease-standard); }
+.sf-partner-sig-item:hover .sf-partner-sig-item__rule, .sf-partner-sig-item:focus-visible .sf-partner-sig-item__rule { width: 100%; }
+.sf-partner-sig-item:hover .sf-partner-sig-item__role { opacity: 1; }.sf-partner-sig-item:focus-visible { outline: 2px solid var(--sf-gold-300); outline-offset: 4px; border-radius: var(--radius-xs); }
+
+.sf-partner-signature__cta { display: flex; }
+.sf-partner-signature__link { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--text-label-l-size, var(--text-label-m-size)); font-weight: var(--weight-bold); color: var(--sf-gold-300); text-decoration: none; text-shadow: 0 1px 2px rgba(21, 42, 24, 0.55); padding-block: var(--space-2); border-bottom: 2px solid rgba(212, 168, 83, 0.42); transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.sf-partner-signature__link svg { transition: transform var(--duration-base) var(--ease-standard); }
+.sf-partner-signature__link:hover { color: var(--sf-gold-200, #f4dfae); border-bottom-color: var(--sf-gold-500); }
+.sf-partner-signature__link:hover svg { transform: translateX(4px); }
+[dir="rtl"] .sf-partner-signature__link:hover svg { transform: translateX(-4px) scaleX(-1); }
+.sf-partner-signature__link:focus-visible { outline: 2px solid var(--sf-gold-300); outline-offset: 4px; }
+
+@media (min-width: 768px) {
+  .sf-partner-signature { background-image: var(--sf-ps-img-md); min-height: 460px; display: flex; align-items: center; padding-block: var(--space-20); }
+  .sf-partner-signature__inner { padding-inline: var(--gutter-desktop); width: 100%; }
+  /* Two columns through the tablet/small-desktop range — four here would leave
+     each organisation name in a 150px column, wrapping to three lines. */
+  .sf-partner-signature__strip { grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid rgba(212, 168, 83, 0.24); }
+  .sf-partner-sig-item { padding: var(--space-6) var(--space-5); border-bottom: none; border-inline-start: 1px solid rgba(212, 168, 83, 0.24); }
+  .sf-partner-sig-item:nth-child(2n+1) { border-inline-start: none; padding-inline-start: 0; }
+  .sf-partner-sig-item:nth-child(-n+2) { border-bottom: 1px solid rgba(212, 168, 83, 0.24); }
+  .sf-partner-sig-item:hover { transform: translateY(-3px); }
+}
+@media (min-width: 1280px) {
+  .sf-partner-signature { background-image: var(--sf-ps-img-lg); min-height: 520px; }
+  .sf-partner-signature__strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sf-partner-sig-item:nth-child(-n+2) { border-bottom: none; }
+  .sf-partner-sig-item:nth-child(2n+1) { border-inline-start: 1px solid rgba(212, 168, 83, 0.24); padding-inline-start: var(--space-5); }
+  .sf-partner-sig-item:first-child { border-inline-start: none; padding-inline-start: 0; }
+}
+/* Photographic depth: the native fixed attachment gives a slow parallax with no
+   scroll handler. Pointer + motion gated; touch and reduced-motion stay static. */
+@media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sf-partner-signature { background-attachment: fixed; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-partner-sig-item, .sf-partner-sig-item__rule, .sf-partner-signature__link svg { transition: none; }
+  .sf-partner-sig-item:hover { transform: none; }
+}

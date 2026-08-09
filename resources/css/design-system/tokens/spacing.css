@@ -1,0 +1,52 @@
+/* SoFood Tchad — spacing, layout grid and breakpoints. 4px base unit. */
+:root {
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-30: 120px;
+  --space-32: 128px;
+
+  /* Section rhythm — marketing pages breathe, structured pages tighten. */
+  --section-y-mobile: var(--space-16);
+  --section-y-tablet: var(--space-20);
+  --section-y-desktop: var(--space-30);
+  --section-y-compact: var(--space-12);
+
+  /* Grid */
+  --container-max: 1280px;
+  --container-wide: 1440px;
+  --container-prose: 68ch;
+  --gutter-mobile: var(--space-5);
+  --gutter-tablet: var(--space-8);
+  --gutter-desktop: var(--space-10);
+  --grid-columns-mobile: 4; /* @kind other */
+  --grid-columns-tablet: 8; /* @kind other */
+  --grid-columns-desktop: 12; /* @kind other */
+  --grid-gap-mobile: var(--space-4);
+  --grid-gap-tablet: var(--space-6);
+  --grid-gap-desktop: var(--space-6);
+
+  /* Breakpoints (documented as tokens; use the px values in media queries) */
+  --bp-mobile: 375px;
+  --bp-mobile-lg: 480px;
+  --bp-tablet: 768px;
+  --bp-desktop: 1024px;
+  --bp-desktop-lg: 1280px;
+  --bp-wide: 1536px;
+
+  /* Controls */
+  --control-height-sm: 36px;
+  --control-height-md: 44px;
+  --control-height-lg: 52px;
+  --touch-target-min: 44px;
+}
