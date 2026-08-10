@@ -21,6 +21,7 @@ const pages = [
     { name: 'blog', production: '/blog', prototype: ['#/blog'] },
     { name: 'article', production: '/blog/noix-de-cajou-naturelles-la-purete-a-letat-brut', prototype: ['#/blog', '#/article-noix-de-cajou-naturelles-la-purete-a-letat-brut'] },
     { name: 'contact', production: '/contact', prototype: ['#/contact'] },
+    { name: 'distributor', production: '/partners/become-distributor' },
     { name: 'export', production: '/export-distribution', prototype: ['#/export'] },
     { name: 'legal', production: '/privacy-policy' },
 ].filter((entry) => requestedPages.size === 0 || requestedPages.has(entry.name));
@@ -143,7 +144,12 @@ try {
                 if (target === 'prototype') await openPrototype(page, entry.prototype || []);
                 else await openProduction(page, entry.production);
                 await loadLazyMedia(page);
-                await page.screenshot({ path: path.join(directory, `${entry.name}.png`), fullPage: true });
+                await page.screenshot({
+                    path: path.join(directory, `${entry.name}.png`),
+                    fullPage: true,
+                    // Fixed focus/sticky UI can be duplicated by Chromium's tiled full-page capture.
+                    style: '.sf-skip-link{display:none!important}.sf-header{position:relative!important}',
+                });
                 const computed = await inspect(page);
                 await fs.writeFile(path.join(directory, `${entry.name}.json`), `${JSON.stringify(computed, null, 2)}\n`);
                 await context.close();
