@@ -85,16 +85,17 @@
     <div class="sf-grid sf-about-stats"><?php $__currentLoopData = $stats; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $value): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><article class="sf-card sf-stat-card"><span class="sf-stat__value"><?php echo e($value); ?></span><span class="sf-stat__label"><?php echo e(__('fidelity.about.stats')[$index]); ?></span></article><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></div>
 </div></section>
 
-<section class="sf-section sf-section--sm sf-section--soft"><div class="sf-container"><div class="sf-history"><?php if (isset($component)) { $__componentOriginal755230460fd16c04121658d92fbf99f7 = $component; } ?>
+<section class="sf-section sf-section--md sf-section--soft"><div class="sf-container"><div class="sf-history">
+    <div class="sf-history__heading"><?php if (isset($component)) { $__componentOriginal755230460fd16c04121658d92fbf99f7 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal755230460fd16c04121658d92fbf99f7 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.section-heading','data' => ['title' => __('fidelity.about.history')]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.section-heading','data' => ['eyebrow' => __('fidelity.about.history_eyebrow'),'title' => __('fidelity.about.history'),'intro' => __('fidelity.about.history_intro'),'swoosh' => true]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('section-heading'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('fidelity.about.history'))]); ?>
+<?php $component->withAttributes(['eyebrow' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('fidelity.about.history_eyebrow')),'title' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('fidelity.about.history')),'intro' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(__('fidelity.about.history_intro')),'swoosh' => true]); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal755230460fd16c04121658d92fbf99f7)): ?>
@@ -104,7 +105,23 @@
 <?php if (isset($__componentOriginal755230460fd16c04121658d92fbf99f7)): ?>
 <?php $component = $__componentOriginal755230460fd16c04121658d92fbf99f7; ?>
 <?php unset($__componentOriginal755230460fd16c04121658d92fbf99f7); ?>
-<?php endif; ?><?php ($historyContent = $history ? resolve_locale($history->content['text'] ?? $history->content['content'] ?? null) : null); ?><?php if($historyContent): ?><div class="sf-richtext"><?php echo safe_rich_text($historyContent); ?></div><?php else: ?><div class="sf-empty"><div class="sf-empty__icon"><i data-lucide="book-open"></i></div><h3 class="sf-empty__title"><?php echo e(__('fidelity.about.history_pending')); ?></h3><p class="sf-empty__text"><?php echo e(__('fidelity.about.history_pending_text')); ?></p></div><?php endif; ?></div></div></section>
+<?php endif; ?></div>
+    <div class="sf-history__layout">
+        <figure class="sf-history__media"><img src="<?php echo e(optimized_photo('atelier-tri-1800.jpg', 1200)); ?>" alt="<?php echo e(__('fidelity.about.history_image_alt')); ?>" loading="lazy" width="1200" height="800"><figcaption><i data-lucide="map-pin"></i><?php echo e(__('fidelity.about.history_location')); ?></figcaption></figure>
+        <div class="sf-history__story sf-stack">
+            <h3><?php echo e(__('fidelity.about.history_title')); ?></h3>
+            <?php ($historyContent = $history ? resolve_locale($history->content['text'] ?? $history->content['content'] ?? null) : null); ?>
+            <?php if($historyContent): ?>
+                <div class="sf-richtext"><?php echo safe_rich_text($historyContent); ?></div>
+            <?php else: ?>
+                <?php $__currentLoopData = __('fidelity.about.history_paragraphs'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $paragraph): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <p><?php echo e($paragraph); ?></p>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            <?php endif; ?>
+        </div>
+    </div>
+    <div class="sf-history__chapters"><?php $__currentLoopData = [['leaf', 0], ['cog', 1], ['trending-up', 2]]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$icon, $index]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><article class="sf-history-chapter"><span class="sf-history-chapter__icon"><i data-lucide="<?php echo e($icon); ?>"></i></span><span><small>0<?php echo e($loop->iteration); ?></small><h3><?php echo e(__('fidelity.about.history_chapters')[$index][0]); ?></h3><p><?php echo e(__('fidelity.about.history_chapters')[$index][1]); ?></p></span></article><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></div>
+</div></div></section>
 
 <section id="savoir-faire" class="sf-section sf-section--md sf-about-block"><div class="sf-container sf-split"><div class="sf-editorial-media sf-editorial-media--regular"><img src="<?php echo e(optimized_photo('hero-12.jpg', 1200)); ?>" alt="" loading="lazy" width="1200" height="900"></div><div class="sf-stack sf-stack--lg"><?php if (isset($component)) { $__componentOriginal755230460fd16c04121658d92fbf99f7 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal755230460fd16c04121658d92fbf99f7 = $attributes; } ?>
@@ -148,14 +165,14 @@
 <?php unset($__componentOriginal755230460fd16c04121658d92fbf99f7); ?>
 <?php endif; ?><?php if (isset($component)) { $__componentOriginalcc1a4b58872ee880f9504d5826111963 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalcc1a4b58872ee880f9504d5826111963 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.process-timeline','data' => ['steps' => $processSteps]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.process-timeline','data' => ['steps' => $processSteps,'orientation' => 'horizontal']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('process-timeline'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['steps' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($processSteps)]); ?>
+<?php $component->withAttributes(['steps' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($processSteps),'orientation' => 'horizontal']); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginalcc1a4b58872ee880f9504d5826111963)): ?>

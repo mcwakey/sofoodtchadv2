@@ -33,6 +33,27 @@ test('home hero is an unobscured, working slideshow', async ({ page }) => {
     await expect(page.locator('.sf-home-carousel__slide').nth(1)).toBeVisible();
 });
 
+test('requested homepage and editorial layouts are active', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-1440');
+
+    await page.goto('/?lang=fr');
+    const hero = await page.locator('.sf-home-hero__inner').boundingBox();
+    expect(hero.x).toBeLessThanOrEqual(1);
+    expect(Math.abs(hero.width - 1440)).toBeLessThanOrEqual(1);
+
+    await page.goto('/about?lang=fr');
+    await expect(page.locator('.sf-history__chapters > article')).toHaveCount(3);
+    const stepPositions = await page.locator('.sf-timeline--horizontal .sf-timeline__step').evaluateAll((steps) => steps.map((step) => step.getBoundingClientRect().x));
+    expect(stepPositions).toHaveLength(4);
+    expect(stepPositions.every((position, index) => index === 0 || position > stepPositions[index - 1])).toBeTruthy();
+
+    await page.goto('/partners?lang=fr');
+    await expect(page.locator('img[src*="assets/partners/star-oil.svg"]')).toBeVisible();
+
+    await page.goto('/contact?lang=fr');
+    await expect(page.locator('.sf-contact-map__frame')).toHaveAttribute('src', /openstreetmap\.org/);
+});
+
 test('desktop header has theme controls but no distributor CTA or burger', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-1440');
     await page.goto('/?lang=fr');

@@ -81,8 +81,23 @@
 .sf-timeline__dot { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--accent-icon-surface); color: var(--accent-icon); display: grid; place-items: center; font-weight: var(--weight-bold); font-size: var(--text-label-m-size); flex: none; }
 .sf-timeline__line { width: 2px; flex: 1; background: var(--border-subtle); min-height: 24px; }
 .sf-timeline__content { padding-bottom: var(--space-8); display: flex; flex-direction: column; gap: var(--space-1); }
+.sf-timeline__number { color: var(--sf-gold-600); font-family: var(--font-display); font-size: var(--text-label-s-size); font-weight: var(--weight-bold); letter-spacing: .08em; }
 .sf-timeline__title { font-size: var(--text-h5-size); font-weight: var(--weight-bold); }
 .sf-timeline__text { font-size: var(--text-body-s-size); color: var(--text-secondary); max-width: 56ch; }
+
+.sf-timeline--horizontal { display: grid; grid-template-columns: repeat(var(--sf-timeline-columns), minmax(0, 1fr)); overflow: hidden; }
+.sf-timeline--horizontal .sf-timeline__step { min-width: 0; flex-direction: column; gap: var(--space-5); }
+.sf-timeline--horizontal .sf-timeline__rail { width: 100%; flex-direction: row; }
+.sf-timeline--horizontal .sf-timeline__dot { width: 52px; height: 52px; }
+.sf-timeline--horizontal .sf-timeline__line { width: auto; height: 2px; min-height: 0; min-width: var(--space-6); }
+.sf-timeline--horizontal .sf-timeline__content { padding: 0 var(--space-8) 0 0; gap: var(--space-2); }
+[dir="rtl"] .sf-timeline--horizontal .sf-timeline__content { padding: 0 0 0 var(--space-8); }
+.sf-timeline--horizontal .sf-timeline__text { max-width: 28ch; }
+
+@media (max-width: 1023px) {
+  .sf-timeline--horizontal { grid-template-columns: repeat(var(--sf-timeline-columns), minmax(230px, 1fr)); overflow-x: auto; padding-bottom: var(--space-4); scroll-snap-type: inline proximity; scrollbar-width: thin; }
+  .sf-timeline--horizontal .sf-timeline__step { scroll-snap-align: start; }
+}
 
 .sf-logogrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-4); }
 

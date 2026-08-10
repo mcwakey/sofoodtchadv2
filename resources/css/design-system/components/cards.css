@@ -51,6 +51,11 @@
 .sf-partner-card--lg .sf-partner-card__desc { max-width: 34ch; line-height: 1.55; }
 .sf-partner-card--lg img { max-height: 72px; }
 .sf-partner-card--lg:hover { background: var(--surface-soft); }
+.sf-partner-card--with-logo { align-items: flex-start; justify-content: flex-start; gap: var(--space-5); }
+.sf-partner-card__logo { min-height: 58px; display: flex; align-items: center; padding: var(--space-2) var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-control-lg); background: #fff; }
+.sf-partner-card__logo img { max-width: 170px; max-height: 58px; filter: none; opacity: 1; }
+.sf-partner-card__name a { display: inline-flex; align-items: center; gap: var(--space-2); }
+.sf-partner-card__name svg { width: 15px; height: 15px; color: var(--text-tertiary); }
 
 .sf-feature-card__icon { width: 48px; height: 48px; border-radius: var(--radius-control-lg); display: grid; place-items: center; background: var(--accent-icon-surface); color: var(--accent-icon); margin-bottom: var(--space-2); align-self: flex-start; }
 

@@ -30,17 +30,24 @@ unset($__defined_vars, $__key, $__value); ?>
 <?php
     $words = preg_split('/\s+/u', trim($partner->name));
     $initials = collect($words)->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->join('');
+    $lookupName = \Illuminate\Support\Str::of($partner->getTranslation('name', 'fr'))->lower()->ascii()->replaceMatches('/[^a-z0-9]+/', ' ')->trim()->value();
+    $verifiedBrands = [
+        'star oil tchad' => ['logo' => asset('assets/partners/star-oil.svg'), 'website' => 'https://staroilgroup.com/'],
+    ];
+    $verifiedBrand = $verifiedBrands[$lookupName] ?? null;
+    $logoUrl = $partner->logo_url ?: ($verifiedBrand['logo'] ?? null);
+    $website = $partner->website ?: ($verifiedBrand['website'] ?? null);
 ?>
-<article class="sf-card sf-partner-card sf-partner-card--lg <?php echo e($partner->logo_url ? '' : 'sf-partner-card--text'); ?> <?php echo e($partner->website ? 'sf-card--interactive' : ''); ?>">
-    <?php if($partner->logo_url): ?>
-        <?php if($partner->website): ?><a class="sf-partner-card__logo-link" href="<?php echo e($partner->website); ?>" target="_blank" rel="noopener" aria-label="<?php echo e($partner->name); ?>"><img src="<?php echo e($partner->logo_url); ?>" alt="<?php echo e($partner->name); ?>" loading="lazy"></a><?php else: ?><img src="<?php echo e($partner->logo_url); ?>" alt="<?php echo e($partner->name); ?>" loading="lazy"><?php endif; ?>
+<article class="sf-card sf-partner-card sf-partner-card--lg <?php echo e($logoUrl ? 'sf-partner-card--with-logo' : 'sf-partner-card--text'); ?> <?php echo e($website ? 'sf-card--interactive' : ''); ?>">
+    <?php if($logoUrl): ?>
+        <span class="sf-partner-card__logo"><img src="<?php echo e($logoUrl); ?>" alt="" loading="lazy"></span>
     <?php else: ?>
         <span class="sf-partner-card__initial" aria-hidden="true"><?php echo e($initials); ?></span>
-        <span class="sf-partner-card__copy">
-            <strong class="sf-partner-card__name"><?php if($partner->website): ?><a href="<?php echo e($partner->website); ?>" target="_blank" rel="noopener"><?php echo e($partner->name); ?></a><?php else: ?><?php echo e($partner->name); ?><?php endif; ?></strong>
-            <span class="sf-partner-card__role"><?php echo e(__("ui.partner_types.{$partner->type}")); ?></span>
-            <?php if($partner->description): ?><span class="sf-partner-card__desc"><?php echo e($partner->description); ?></span><?php endif; ?>
-        </span>
     <?php endif; ?>
+    <span class="sf-partner-card__copy">
+        <strong class="sf-partner-card__name"><?php if($website): ?><a href="<?php echo e($website); ?>" target="_blank" rel="noopener"><?php echo e($partner->name); ?> <i data-lucide="external-link"></i></a><?php else: ?><?php echo e($partner->name); ?><?php endif; ?></strong>
+        <span class="sf-partner-card__role"><?php echo e(__("ui.partner_types.{$partner->type}")); ?></span>
+        <?php if($partner->description): ?><span class="sf-partner-card__desc"><?php echo e($partner->description); ?></span><?php endif; ?>
+    </span>
 </article>
 <?php /**PATH C:\dev\projects\web\sofoodv2\sofood\resources\views/components/partner-card.blade.php ENDPATH**/ ?>

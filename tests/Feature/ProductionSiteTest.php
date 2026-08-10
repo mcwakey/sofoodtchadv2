@@ -141,4 +141,23 @@ class ProductionSiteTest extends TestCase
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
+
+    public function test_requested_editorial_and_location_sections_render(): void
+    {
+        $this->get('/about?lang=fr')
+            ->assertOk()
+            ->assertSee('Donner à la noix de cajou toute la place qu’elle mérite.')
+            ->assertSee('sf-timeline--horizontal', false)
+            ->assertDontSee('L’histoire détaillée de l’entreprise n’a pas encore été publiée.');
+
+        $this->get('/partners?lang=fr')
+            ->assertOk()
+            ->assertSee('assets/partners/star-oil.svg', false)
+            ->assertSee('https://staroilgroup.com/', false);
+
+        $this->get('/contact?lang=fr')
+            ->assertOk()
+            ->assertSee('www.openstreetmap.org/export/embed.html', false)
+            ->assertSee('Localisation approximative — N’Djamena');
+    }
 }

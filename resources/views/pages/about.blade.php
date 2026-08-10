@@ -12,11 +12,28 @@
     <div class="sf-grid sf-about-stats">@foreach($stats as $index => $value)<article class="sf-card sf-stat-card"><span class="sf-stat__value">{{ $value }}</span><span class="sf-stat__label">{{ __('fidelity.about.stats')[$index] }}</span></article>@endforeach</div>
 </div></section>
 
-<section class="sf-section sf-section--sm sf-section--soft"><div class="sf-container"><div class="sf-history"><x-section-heading :title="__('fidelity.about.history')" />@php($historyContent = $history ? resolve_locale($history->content['text'] ?? $history->content['content'] ?? null) : null)@if($historyContent)<div class="sf-richtext">{!! safe_rich_text($historyContent) !!}</div>@else<div class="sf-empty"><div class="sf-empty__icon"><i data-lucide="book-open"></i></div><h3 class="sf-empty__title">{{ __('fidelity.about.history_pending') }}</h3><p class="sf-empty__text">{{ __('fidelity.about.history_pending_text') }}</p></div>@endif</div></div></section>
+<section class="sf-section sf-section--md sf-section--soft"><div class="sf-container"><div class="sf-history">
+    <div class="sf-history__heading"><x-section-heading :eyebrow="__('fidelity.about.history_eyebrow')" :title="__('fidelity.about.history')" :intro="__('fidelity.about.history_intro')" swoosh /></div>
+    <div class="sf-history__layout">
+        <figure class="sf-history__media"><img src="{{ optimized_photo('atelier-tri-1800.jpg', 1200) }}" alt="{{ __('fidelity.about.history_image_alt') }}" loading="lazy" width="1200" height="800"><figcaption><i data-lucide="map-pin"></i>{{ __('fidelity.about.history_location') }}</figcaption></figure>
+        <div class="sf-history__story sf-stack">
+            <h3>{{ __('fidelity.about.history_title') }}</h3>
+            @php($historyContent = $history ? resolve_locale($history->content['text'] ?? $history->content['content'] ?? null) : null)
+            @if($historyContent)
+                <div class="sf-richtext">{!! safe_rich_text($historyContent) !!}</div>
+            @else
+                @foreach(__('fidelity.about.history_paragraphs') as $paragraph)
+                    <p>{{ $paragraph }}</p>
+                @endforeach
+            @endif
+        </div>
+    </div>
+    <div class="sf-history__chapters">@foreach([['leaf', 0], ['cog', 1], ['trending-up', 2]] as [$icon, $index])<article class="sf-history-chapter"><span class="sf-history-chapter__icon"><i data-lucide="{{ $icon }}"></i></span><span><small>0{{ $loop->iteration }}</small><h3>{{ __('fidelity.about.history_chapters')[$index][0] }}</h3><p>{{ __('fidelity.about.history_chapters')[$index][1] }}</p></span></article>@endforeach</div>
+</div></div></section>
 
 <section id="savoir-faire" class="sf-section sf-section--md sf-about-block"><div class="sf-container sf-split"><div class="sf-editorial-media sf-editorial-media--regular"><img src="{{ optimized_photo('hero-12.jpg', 1200) }}" alt="" loading="lazy" width="1200" height="900"></div><div class="sf-stack sf-stack--lg"><x-section-heading :eyebrow="__('site.about.craft_eyebrow')" :title="__('site.about.craft_title')" :intro="__('fidelity.about.craft_text')" /><blockquote class="sf-quote"><p class="sf-quote__text">{{ __('fidelity.about.quote') }}</p><footer class="sf-quote__author"><b>SoFood Tchad</b></footer></blockquote></div></div></section>
 
-@if($processSteps->isNotEmpty())<section id="processus" class="sf-section sf-section--md sf-section--soft sf-about-block"><div class="sf-container sf-stack sf-stack--lg"><x-section-heading :eyebrow="__('site.about.process_eyebrow')" :title="__('fidelity.about.process_title')" /><x-process-timeline :steps="$processSteps" /></div></section>@endif
+@if($processSteps->isNotEmpty())<section id="processus" class="sf-section sf-section--md sf-section--soft sf-about-block"><div class="sf-container sf-stack sf-stack--lg"><x-section-heading :eyebrow="__('site.about.process_eyebrow')" :title="__('fidelity.about.process_title')" /><x-process-timeline :steps="$processSteps" orientation="horizontal" /></div></section>@endif
 
 <section id="qualite" class="sf-section sf-section--md sf-about-block"><div class="sf-container sf-quality-section"><x-section-heading :eyebrow="__('site.about.quality_eyebrow')" :title="__('fidelity.about.quality_title')" /><div class="sf-accordion">@foreach(__('fidelity.about.faq') as [$question,$answer])<div class="sf-accordion__item" x-data="{ open: {{ $loop->first ? 'true' : 'false' }} }" :data-open="open.toString()"><button class="sf-accordion__trigger" type="button" @click="open=!open" :aria-expanded="open.toString()"><span>{{ $question }}</span><i class="sf-accordion__icon" data-lucide="chevron-down"></i></button><div class="sf-accordion__panel" x-show="open"><div class="sf-accordion__panel-inner">{{ $answer }}</div></div></div>@endforeach</div></div></section>
 
