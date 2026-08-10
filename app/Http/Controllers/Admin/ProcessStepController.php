@@ -7,6 +7,8 @@ use App\Http\Requests\Admin\StoreProcessStepRequest;
 use App\Http\Requests\Admin\UpdateProcessStepRequest;
 use App\Models\ProcessStep;
 use Illuminate\Http\Request;
+use App\Services\MediaUploadService;
+use Illuminate\Validation\ValidationException;
 
 class ProcessStepController extends Controller
 {
@@ -21,14 +23,18 @@ class ProcessStepController extends Controller
         return view('admin.process-steps.create');
     }
 
-    public function store(StoreProcessStepRequest $request)
+    public function store(StoreProcessStepRequest $request, MediaUploadService $uploads)
     {
+        if (ProcessStep::count() >= 4) {
+            throw ValidationException::withMessages(['title.fr' => 'The approved process supports four steps. Archive a step before adding another.']);
+        }
         $validated = $request->validated();
 
         $step = ProcessStep::create([
             'icon' => $validated['icon'] ?? null,
             'sort_order' => $validated['sort_order'] ?? ProcessStep::max('sort_order') + 1,
             'is_active' => $validated['is_active'] ?? true,
+            'image' => $request->hasFile('image') ? $uploads->store($request->file('image'), 'process')->path : null,
         ]);
 
         // Set translations
@@ -51,7 +57,7 @@ class ProcessStepController extends Controller
         return view('admin.process-steps.edit', compact('processStep'));
     }
 
-    public function update(UpdateProcessStepRequest $request, ProcessStep $processStep)
+    public function update(UpdateProcessStepRequest $request, ProcessStep $processStep, MediaUploadService $uploads)
     {
         $validated = $request->validated();
 
@@ -59,6 +65,7 @@ class ProcessStepController extends Controller
             'icon' => $validated['icon'] ?? null,
             'sort_order' => $validated['sort_order'] ?? $processStep->sort_order,
             'is_active' => $validated['is_active'] ?? true,
+            'image' => $request->hasFile('image') ? $uploads->store($request->file('image'), 'process')->path : $processStep->image,
         ]);
 
         // Set translations

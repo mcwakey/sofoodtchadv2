@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Admin') - {{ config('app.name', 'Sofoodtchad') }}</title>
+    <title>@yield('title', 'Dashboard') — SoFood Control Room</title>
 
     {{-- Vite Assets --}}
     @vite(['resources/css/admin.css', 'resources/js/app.js'])
@@ -84,5 +84,26 @@
 
     {{-- Scripts placeholder --}}
     @stack('scripts')
+    <script>
+        (() => {
+            let dirty = false;
+            document.querySelectorAll('form:not([data-no-unsaved])').forEach((form) => {
+                form.addEventListener('input', () => dirty = true);
+                form.addEventListener('change', () => dirty = true);
+                form.addEventListener('submit', () => dirty = false);
+            });
+            window.addEventListener('beforeunload', (event) => {
+                if (!dirty) return;
+                event.preventDefault();
+                event.returnValue = '';
+            });
+            document.addEventListener('keydown', (event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                    const input = document.querySelector('[data-control-room-search]');
+                    if (input) { event.preventDefault(); input.focus(); }
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

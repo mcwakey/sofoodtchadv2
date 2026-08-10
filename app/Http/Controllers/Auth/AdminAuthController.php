@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use App\Services\AuditService;
 
 class AdminAuthController extends Controller
 {
@@ -27,9 +28,16 @@ class AdminAuthController extends Controller
             'email' => 'required|email',
             'password' => 'required',
         ]);
+        $credentials['is_active'] = true;
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (! collect(['admin', 'content_manager', 'editor', 'translator'])->contains(fn ($role) => $request->user()->hasRole($role))) {
+                Auth::logout();
+                return back()->withErrors(['email' => 'This account does not have Control Room access.'])->onlyInput('email');
+            }
             $request->session()->regenerate();
+            $request->user()->forceFill(['last_login_at' => now()])->saveQuietly();
+            app(AuditService::class)->record('login', 'Control Room login');
 
             return redirect()->intended(route('admin.dashboard'));
         }
@@ -44,6 +52,7 @@ class AdminAuthController extends Controller
      */
     public function logout(Request $request): RedirectResponse
     {
+        app(AuditService::class)->record('logout', 'Control Room logout');
         Auth::logout();
 
         $request->session()->invalidate();

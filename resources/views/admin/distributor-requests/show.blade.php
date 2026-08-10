@@ -157,14 +157,23 @@
                             class="block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-green-500 focus:border-green-500 @error('status') border-red-500 @enderror"
                             required
                         >
-                            <option value="pending" {{ old('status', $distributorRequest->status) === 'pending' ? 'selected' : '' }}>⏳ Pending</option>
-                            <option value="reviewed" {{ old('status', $distributorRequest->status) === 'reviewed' ? 'selected' : '' }}>👁️ Reviewed</option>
-                            <option value="approved" {{ old('status', $distributorRequest->status) === 'approved' ? 'selected' : '' }}>✅ Approved</option>
-                            <option value="rejected" {{ old('status', $distributorRequest->status) === 'rejected' ? 'selected' : '' }}>❌ Rejected</option>
+                            <option value="new" {{ old('status', $distributorRequest->status) === 'new' ? 'selected' : '' }}>New</option>
+                            <option value="read" {{ old('status', $distributorRequest->status) === 'read' ? 'selected' : '' }}>Read</option>
+                            <option value="in_progress" {{ old('status', $distributorRequest->status) === 'in_progress' ? 'selected' : '' }}>In progress</option>
+                            <option value="resolved" {{ old('status', $distributorRequest->status) === 'resolved' ? 'selected' : '' }}>Resolved</option>
+                            <option value="archived" {{ old('status', $distributorRequest->status) === 'archived' ? 'selected' : '' }}>Archived</option>
                         </select>
                         @error('status')
                             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                         @enderror
+                    </div>
+
+                    <div>
+                        <label for="assigned_to" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Assign to</label>
+                        <select name="assigned_to" id="assigned_to" class="block w-full rounded-lg border-gray-300">
+                            <option value="">Unassigned</option>
+                            @foreach($users as $user)<option value="{{ $user->id }}" {{ (string) old('assigned_to', $distributorRequest->assigned_to) === (string) $user->id ? 'selected' : '' }}>{{ $user->name }}</option>@endforeach
+                        </select>
                     </div>
 
                     <div>

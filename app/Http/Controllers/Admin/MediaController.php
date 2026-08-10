@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use App\Services\MediaUploadService;
 
 class MediaController extends Controller
 {
@@ -46,11 +45,11 @@ class MediaController extends Controller
         return view('admin.media.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, MediaUploadService $uploads)
     {
         $request->validate([
             'files' => 'required|array',
-            'files.*' => 'required|file|max:10240',
+            'files.*' => 'required|file|max:10240|mimes:jpg,jpeg,png,webp,gif,svg,pdf',
             'collection' => 'nullable|string|max:50',
         ]);
 
@@ -58,27 +57,7 @@ class MediaController extends Controller
         $uploaded = [];
 
         foreach ($request->file('files') as $file) {
-            $originalName = $file->getClientOriginalName();
-            $extension = $file->getClientOriginalExtension();
-            $mimeType = $file->getMimeType();
-            $size = $file->getSize();
-
-            $folder = $this->getStorageFolder($mimeType);
-            $fileName = $this->generateUniqueFileName($extension);
-            $path = $file->storeAs($folder, $fileName, 'public');
-
-            $media = Media::create([
-                'user_id' => auth()->id(),
-                'name' => pathinfo($originalName, PATHINFO_FILENAME),
-                'file_name' => $originalName,
-                'mime_type' => $mimeType,
-                'path' => $path,
-                'disk' => 'public',
-                'size' => $size,
-                'collection' => $collection,
-            ]);
-
-            $uploaded[] = $media;
+            $uploaded[] = $uploads->store($file, $collection);
         }
 
         if ($request->expectsJson()) {
@@ -95,7 +74,7 @@ class MediaController extends Controller
 
     public function show(Media $media)
     {
-        return view('admin.media.show', compact('media'));
+        return redirect()->route('admin.media.edit', $media);
     }
 
     public function edit(Media $media)
@@ -111,6 +90,10 @@ class MediaController extends Controller
             'title' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'collection' => 'nullable|string|max:50',
+            'alt_translations' => 'nullable|array',
+            'alt_translations.*' => 'nullable|string|max:255',
+            'focal_x' => 'nullable|numeric|min:0|max:100',
+            'focal_y' => 'nullable|numeric|min:0|max:100',
         ]);
 
         $media->update($validated);
@@ -129,6 +112,9 @@ class MediaController extends Controller
 
     public function destroy(Media $media)
     {
+        if ($media->isReferenced()) {
+            return back()->with('error', 'This media item is still in use and cannot be archived.');
+        }
         $media->delete();
 
         if (request()->expectsJson()) {
@@ -168,7 +154,7 @@ class MediaController extends Controller
         $count = 0;
         foreach ($request->ids as $id) {
             $media = Media::find($id);
-            if ($media) {
+            if ($media && ! $media->isReferenced()) {
                 $media->delete();
                 $count++;
             }
@@ -184,19 +170,4 @@ class MediaController extends Controller
         return back()->with('success', "{$count} file(s) deleted successfully.");
     }
 
-    private function getStorageFolder(string $mimeType): string
-    {
-        if (str_starts_with($mimeType, 'image/')) {
-            return 'media/images/' . date('Y/m');
-        }
-        if (str_starts_with($mimeType, 'video/')) {
-            return 'media/videos/' . date('Y/m');
-        }
-        return 'media/documents/' . date('Y/m');
-    }
-
-    private function generateUniqueFileName(string $extension): string
-    {
-        return Str::uuid() . '.' . $extension;
-    }
 }

@@ -47,6 +47,15 @@ class StoreProductRequest extends FormRequest
             'sort_order' => 'nullable|integer|min:0',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'status' => 'required|in:draft,published,archived',
+            'meta_title' => 'nullable|array',
+            'meta_title.*' => 'nullable|string|max:70',
+            'meta_description' => 'nullable|array',
+            'meta_description.*' => 'nullable|string|max:160',
+            'og_image' => 'nullable|string|max:2048',
+            'focal_x' => 'nullable|numeric|min:0|max:100',
+            'focal_y' => 'nullable|numeric|min:0|max:100',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
         ];
     }
 
@@ -74,8 +83,9 @@ class StoreProductRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'is_featured' => $this->has('is_featured'),
-            'is_active' => $this->has('is_active'),
+            'is_featured' => $this->boolean('is_featured'),
+            'is_active' => $this->boolean('is_active'),
+            'status' => $this->input('status', 'draft'),
         ]);
     }
 }

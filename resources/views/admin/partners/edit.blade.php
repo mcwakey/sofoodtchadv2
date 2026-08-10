@@ -257,6 +257,18 @@
 
                         {{-- Toggles --}}
                         <div class="pt-4 border-t border-gray-200 space-y-3">
+                            <div>
+                                <label for="status" class="mb-1 block text-sm font-medium text-gray-700">Workflow status</label>
+                                <select id="status" name="status" class="block w-full rounded-lg border-gray-300">
+                                    <option value="draft" {{ old('status', $partner->status) === 'draft' ? 'selected' : '' }}>Draft</option>
+                                    @if(auth()->user()->hasPermission('content.publish'))<option value="published" {{ old('status', $partner->status) === 'published' ? 'selected' : '' }}>Published</option>@endif
+                                    <option value="archived" {{ old('status', $partner->status) === 'archived' ? 'selected' : '' }}>Archived</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="logo_source_note" class="mb-1 block text-sm font-medium text-gray-700">Logo verification / source note</label>
+                                <textarea id="logo_source_note" name="logo_source_note" rows="2" class="block w-full rounded-lg border-gray-300" placeholder="Internal only — official source or approval reference">{{ old('logo_source_note', $partner->logo_source_note) }}</textarea>
+                            </div>
                             {{-- Active --}}
                             <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                                 <div>

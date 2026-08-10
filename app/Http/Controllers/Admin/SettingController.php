@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Services\MediaUploadService;
+use Illuminate\Validation\ValidationException;
 
 class SettingController extends Controller
 {
@@ -35,9 +37,29 @@ class SettingController extends Controller
     /**
      * Update settings.
      */
-    public function update(Request $request)
+    public function update(Request $request, MediaUploadService $uploads)
     {
         $settings = $request->input('settings', []);
+
+        $rules = [];
+        foreach (Setting::whereIn('key', array_keys($settings))->get() as $setting) {
+            $rules["settings.{$setting->key}"] = match ($setting->type) {
+                'email' => 'nullable|email|max:255',
+                'url' => 'nullable|url|max:2048',
+                'number' => 'nullable|numeric',
+                'boolean' => 'nullable|boolean',
+                default => 'nullable|string|max:5000',
+            };
+        }
+        $request->validate($rules);
+
+        foreach (['contact_notification_emails', 'distributor_notification_emails'] as $key) {
+            foreach (array_filter(array_map('trim', explode(',', (string) ($settings[$key] ?? '')))) as $email) {
+                if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    throw ValidationException::withMessages(["settings.{$key}" => "{$email} is not a valid email address."]);
+                }
+            }
+        }
 
         foreach ($settings as $key => $value) {
             $setting = Setting::where('key', $key)->first();
@@ -59,14 +81,8 @@ class SettingController extends Controller
                 $setting = Setting::where('key', $key)->first();
 
                 if ($setting && $setting->type === 'image') {
-                    // Delete old image if exists
-                    if ($setting->value && Storage::disk('public')->exists($setting->value)) {
-                        Storage::disk('public')->delete($setting->value);
-                    }
-
-                    // Store new image
-                    $path = $file->store('settings', 'public');
-                    $setting->value = '/storage/' . $path;
+                    $request->validate(["images.{$key}" => 'image|mimes:jpg,jpeg,png,webp|max:8192']);
+                    $setting->value = $uploads->store($file, 'settings')->path;
                     $setting->save();
                 }
             }

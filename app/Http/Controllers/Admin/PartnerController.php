@@ -7,7 +7,7 @@ use App\Http\Requests\Admin\StorePartnerRequest;
 use App\Http\Requests\Admin\UpdatePartnerRequest;
 use App\Models\Partner;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Services\MediaUploadService;
 
 class PartnerController extends Controller
 {
@@ -29,14 +29,18 @@ class PartnerController extends Controller
         return view('admin.partners.create');
     }
 
-    public function store(StorePartnerRequest $request)
+    public function store(StorePartnerRequest $request, MediaUploadService $uploads)
     {
         $validated = $request->validated();
 
         // Handle logo upload
         $logoPath = null;
         if ($request->hasFile('logo')) {
-            $logoPath = $request->file('logo')->store('partners', 'public');
+            $logoPath = $uploads->store($request->file('logo'), 'partner-logos')->path;
+        }
+
+        if ($validated['status'] === 'published') {
+            abort_unless($request->user()->hasPermission('content.publish'), 403);
         }
 
         $partner = Partner::create([
@@ -46,6 +50,8 @@ class PartnerController extends Controller
             'sort_order' => $validated['sort_order'] ?? Partner::max('sort_order') + 1,
             'is_featured' => $validated['is_featured'] ?? false,
             'is_active' => $validated['is_active'] ?? true,
+            'status' => $validated['status'],
+            'logo_source_note' => $validated['logo_source_note'] ?? null,
         ]);
 
         // Set translations
@@ -68,16 +74,17 @@ class PartnerController extends Controller
         return view('admin.partners.edit', compact('partner'));
     }
 
-    public function update(UpdatePartnerRequest $request, Partner $partner)
+    public function update(UpdatePartnerRequest $request, Partner $partner, MediaUploadService $uploads)
     {
         $validated = $request->validated();
 
         // Handle logo upload
         if ($request->hasFile('logo')) {
-            if ($partner->logo) {
-                Storage::disk('public')->delete($partner->logo);
-            }
-            $partner->logo = $request->file('logo')->store('partners', 'public');
+            $partner->logo = $uploads->store($request->file('logo'), 'partner-logos')->path;
+        }
+
+        if ($validated['status'] === 'published') {
+            abort_unless($request->user()->hasPermission('content.publish'), 403);
         }
 
         $partner->update([
@@ -86,6 +93,8 @@ class PartnerController extends Controller
             'sort_order' => $validated['sort_order'] ?? $partner->sort_order,
             'is_featured' => $validated['is_featured'] ?? false,
             'is_active' => $validated['is_active'] ?? true,
+            'status' => $validated['status'],
+            'logo_source_note' => $validated['logo_source_note'] ?? null,
         ]);
 
         // Set translations
@@ -101,10 +110,6 @@ class PartnerController extends Controller
 
     public function destroy(Partner $partner)
     {
-        if ($partner->logo) {
-            Storage::disk('public')->delete($partner->logo);
-        }
-
         $partner->delete();
 
         return redirect()->route('admin.partners.index')

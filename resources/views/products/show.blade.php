@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', clean_public_title($product->name).' — '.__('site.brand.name'))
-@section('meta_description', $product->short_description ?: Str::limit(strip_tags($product->description), 155))
-@section('og_image', $product->image_url ?: asset('assets/photography/hero-08.jpg'))
+@section('title', clean_public_title($product->meta_title ?: $product->name).' — '.__('site.brand.name'))
+@section('meta_description', $product->meta_description ?: ($product->short_description ?: Str::limit(strip_tags($product->description), 155)))
+@section('og_image', $product->og_image ? media_url($product->og_image) : ($product->image_url ?: asset('assets/photography/hero-08.jpg')))
 
 @section('content')
 @php

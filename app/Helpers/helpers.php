@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Setting;
+use App\Models\ContentBlock;
 use App\Services\VersionService;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 
 if (! function_exists('app_version')) {
@@ -60,6 +62,19 @@ if (! function_exists('optimized_photo')) {
         return file_exists(public_path($candidate))
             ? asset($candidate)
             : asset('assets/photography/'.$filename);
+    }
+}
+
+if (! function_exists('hero_slide_image')) {
+    function hero_slide_image(?string $path, int $width = 1800): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+        if (Str::startsWith(ltrim($path, '/'), 'assets/photography/')) {
+            return optimized_photo(basename($path), $width);
+        }
+        return media_url($path);
     }
 }
 
@@ -159,6 +174,32 @@ if (! function_exists('setting')) {
 
         // Get a single setting
         return Setting::get($key, $default);
+    }
+}
+
+if (! function_exists('content_block')) {
+    function content_block(string $key): ?ContentBlock
+    {
+        if (config('control-room.preview')) {
+            return ContentBlock::where('key', $key)->first();
+        }
+
+        return Cache::remember('content-block:'.$key, now()->addMinutes(30), fn () => ContentBlock::published()->where('key', $key)->first());
+    }
+}
+
+if (! function_exists('managed_content')) {
+    function managed_content(string $key, string $field, mixed $fallback = null): mixed
+    {
+        return content_block($key)?->value($field, $fallback) ?? $fallback;
+    }
+}
+
+if (! function_exists('managed_section_visible')) {
+    function managed_section_visible(string $key): bool
+    {
+        $block = content_block($key);
+        return $block ? $block->is_visible : true;
     }
 }
 

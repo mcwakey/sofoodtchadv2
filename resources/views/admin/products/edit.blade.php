@@ -84,6 +84,8 @@
                         </div>
                     </x-admin.language-tabs>
 
+                    <div class="mt-6 border-t border-gray-100 pt-6"><h3 class="mb-4 font-semibold text-gray-900">SEO</h3><x-admin.language-tabs><div class="space-y-4"><x-admin.translatable-input name="meta_title" label="SEO title" :model="$product"/><x-admin.translatable-textarea name="meta_description" label="Meta description" :model="$product" :rows="3"/></div></x-admin.language-tabs><div class="mt-4 grid gap-4 sm:grid-cols-3"><label class="block text-sm">Social image path<input name="og_image" value="{{ old('og_image', $product->og_image) }}" class="mt-1 block w-full rounded-lg border-gray-300"></label><label class="block text-sm">Focal X %<input type="number" name="focal_x" min="0" max="100" step=".1" value="{{ old('focal_x', $product->focal_x) }}" class="mt-1 block w-full rounded-lg border-gray-300"></label><label class="block text-sm">Focal Y %<input type="number" name="focal_y" min="0" max="100" step=".1" value="{{ old('focal_y', $product->focal_y) }}" class="mt-1 block w-full rounded-lg border-gray-300"></label></div></div>
+
                         {{-- Hidden fields for sidebar values --}}
                         <input type="hidden" name="category_id" id="form_category_id" value="{{ old('category_id', $product->category_id) }}">
                         <input type="hidden" name="type" id="form_type" value="{{ old('type', $product->type) }}">
@@ -106,7 +108,7 @@
                         @foreach($product->images as $image)
                             <div class="relative group">
                                 <div class="aspect-square rounded-lg overflow-hidden bg-gray-100">
-                                    <img src="{{ $image->image_path }}" alt="{{ $image->alt_text }}" class="w-full h-full object-cover">
+                                    <img src="{{ media_url($image->image_path) }}" alt="{{ $image->alt_text }}" class="w-full h-full object-cover">
                                 </div>
                                 @if($image->is_primary)
                                     <span class="absolute top-2 left-2 px-2 py-0.5 bg-green-500 text-white text-xs font-medium rounded">Primary</span>
@@ -333,6 +335,14 @@
                 <h2 class="text-lg font-semibold text-gray-900 mb-4">Publish</h2>
 
                 <div class="space-y-4">
+                    <div>
+                        <label for="status" class="mb-1 block text-sm font-medium text-gray-700">Workflow status</label>
+                        <select id="status" name="status" form="product-form" class="block w-full rounded-lg border-gray-300">
+                            <option value="draft" {{ old('status', $product->status) === 'draft' ? 'selected' : '' }}>Draft</option>
+                            @if(auth()->user()->hasPermission('content.publish'))<option value="published" {{ old('status', $product->status) === 'published' ? 'selected' : '' }}>Published</option>@endif
+                            <option value="archived" {{ old('status', $product->status) === 'archived' ? 'selected' : '' }}>Archived</option>
+                        </select>
+                    </div>
                     {{-- Status --}}
                     <div class="flex items-center justify-between py-2">
                         <span class="text-sm text-gray-600">Status</span>

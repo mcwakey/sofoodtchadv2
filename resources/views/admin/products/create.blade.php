@@ -74,6 +74,12 @@
                     </x-admin.language-tabs>
                 </div>
 
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">SEO</h2>
+                    <x-admin.language-tabs><div class="space-y-4"><x-admin.translatable-input name="meta_title" label="SEO title" placeholder="Recommended: up to 60 characters"/><x-admin.translatable-textarea name="meta_description" label="Meta description" :rows="3" placeholder="Recommended: up to 155 characters"/></div></x-admin.language-tabs>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-3"><label class="block text-sm">Social image path<input name="og_image" value="{{ old('og_image') }}" class="mt-1 block w-full rounded-lg border-gray-300"></label><label class="block text-sm">Focal X %<input type="number" name="focal_x" min="0" max="100" step=".1" value="{{ old('focal_x', 50) }}" class="mt-1 block w-full rounded-lg border-gray-300"></label><label class="block text-sm">Focal Y %<input type="number" name="focal_y" min="0" max="100" step=".1" value="{{ old('focal_y', 50) }}" class="mt-1 block w-full rounded-lg border-gray-300"></label></div>
+                </div>
+
                 {{-- Image Upload --}}
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Product Image</h2>
@@ -130,6 +136,15 @@
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Publish</h2>
 
                     <div class="space-y-4">
+                        <div>
+                            <label for="status" class="mb-1 block text-sm font-medium text-gray-700">Workflow status</label>
+                            <select id="status" name="status" class="block w-full rounded-lg border-gray-300">
+                                <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>Draft</option>
+                                @if(auth()->user()->hasPermission('content.publish'))<option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Published</option>@endif
+                                <option value="archived" {{ old('status') === 'archived' ? 'selected' : '' }}>Archived</option>
+                            </select>
+                            @error('status')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
                         {{-- Status --}}
                         <div class="flex items-center justify-between py-2">
                             <span class="text-sm text-gray-600">Status</span>

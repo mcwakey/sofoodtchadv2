@@ -2,27 +2,32 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Spatie\Translatable\HasTranslations;
 
 class Page extends Model
 {
-    use HasFactory, HasTranslations;
+    use Auditable, HasFactory, HasTranslations, SoftDeletes;
 
     /**
      * The attributes that are translatable.
      */
-    public array $translatable = ['title', 'meta_description'];
+    public array $translatable = ['title', 'meta_description', 'meta_title', 'og_title', 'og_description'];
 
     protected $fillable = [
         'title',
         'slug',
         'status',
         'meta_description',
+        'meta_title', 'og_title', 'og_description', 'og_image', 'noindex', 'published_at',
     ];
+
+    protected $casts = ['noindex' => 'boolean', 'published_at' => 'datetime'];
 
     /**
      * The sections that belong to the page.

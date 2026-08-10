@@ -24,15 +24,18 @@
                     @yield('page-title', 'Dashboard')
                 </h1>
             </div>
+            <form method="GET" action="{{ route('admin.search.index') }}" data-no-unsaved class="hidden w-full max-w-sm md:block">
+                <label class="sr-only" for="control-room-search">Search Control Room</label>
+                <input data-control-room-search id="control-room-search" name="q" value="{{ request()->routeIs('admin.search.*') ? request('q') : '' }}" placeholder="Search products, articles, partners…  Ctrl K" class="w-full rounded-lg border-gray-200 bg-gray-50 text-sm focus:border-green-700 focus:ring-green-700">
+            </form>
         </div>
 
         {{-- Right Side Actions --}}
         <div class="flex items-center gap-x-4 lg:gap-x-6">
 
             {{-- Messages --}}
-            @php
-                $unreadMessages = \App\Models\ContactMessage::unread()->count();
-            @endphp
+            @if(auth()->user()->hasPermission('enquiries.manage'))
+            @php $unreadMessages = \App\Models\ContactMessage::unread()->count(); @endphp
             <a href="{{ route('admin.messages.index') }}" class="hidden sm:block -m-2.5 p-2.5 text-gray-400 hover:text-gray-500 transition-colors relative" title="Messages">
                 <span class="sr-only">View messages</span>
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -44,14 +47,7 @@
                     </span>
                 @endif
             </a>
-
-            {{-- Notifications (optional) --}}
-            <button type="button" class="hidden sm:block -m-2.5 p-2.5 text-gray-400 hover:text-gray-500 transition-colors">
-                <span class="sr-only">View notifications</span>
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                </svg>
-            </button>
+            @endif
 
             {{-- Separator --}}
             <div class="hidden lg:block lg:h-6 lg:w-px lg:bg-gray-200"></div>
@@ -99,6 +95,7 @@
                     </div>
 
                     {{-- Profile Link --}}
+                    @if(auth()->user()->hasPermission('users.manage'))
                     <a
                         href="{{ route('admin.users.edit', auth()->user()) }}"
                         class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
@@ -108,6 +105,7 @@
                         </svg>
                         Your Profile
                     </a>
+                    @endif
 
                     {{-- Settings Link --}}
                     @if(auth()->user() && auth()->user()->hasRole('admin'))

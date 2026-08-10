@@ -107,7 +107,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                         @foreach($post->images as $image)
                             <div class="relative group aspect-square rounded-lg overflow-hidden bg-gray-100">
-                                <img src="{{ asset('storage/' . $image->image_path) }}" alt="{{ $image->alt_text }}" class="w-full h-full object-cover transition-transform group-hover:scale-105">
+                                <img src="{{ media_url($image->image_path) }}" alt="{{ $image->alt_text }}" class="w-full h-full object-cover transition-transform group-hover:scale-105">
                                 @if($image->caption)
                                     <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 to-transparent">
                                         <p class="text-white text-xs truncate">{{ $image->caption }}</p>

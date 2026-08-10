@@ -64,16 +64,16 @@
                                 placeholder="Brief summary for listings and SEO"
                             />
 
-                            <x-admin.translatable-textarea
+                            <x-admin.translatable-editor
                                 name="content"
                                 label="Content"
                                 :required="true"
                                 :rows="15"
-                                placeholder="Write your post content here... HTML is supported."
+                                placeholder="Write your article content here..."
                             />
                         </div>
                     </x-admin.language-tabs>
-                    <p class="mt-2 text-xs text-gray-500">You can use HTML for formatting. A rich text editor can be integrated later.</p>
+                    <p class="mt-2 text-xs text-gray-500">Formatting is restricted to the approved article typography and sanitized again when saved.</p>
                 </div>
 
                 {{-- Featured Image --}}
@@ -161,7 +161,10 @@
                             </label>
                             <select id="status" name="status" class="block w-full">
                                 <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>Draft</option>
-                                <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Published</option>
+                                @if(auth()->user()->hasPermission('content.publish'))
+                                    <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Published</option>
+                                    <option value="scheduled" {{ old('status') === 'scheduled' ? 'selected' : '' }}>Scheduled</option>
+                                @endif
                                 <option value="archived" {{ old('status') === 'archived' ? 'selected' : '' }}>Archived</option>
                             </select>
                         </div>
@@ -191,6 +194,10 @@
                             >
                             <p class="mt-1 text-xs text-gray-500">Leave empty for immediate publish</p>
                         </div>
+                        <label class="flex items-center gap-2 text-sm text-gray-700">
+                            <input type="checkbox" name="is_featured" value="1" class="rounded border-gray-300 text-green-700" {{ old('is_featured') ? 'checked' : '' }}>
+                            Feature this article
+                        </label>
                     </div>
 
                     <div class="mt-6 flex gap-3">

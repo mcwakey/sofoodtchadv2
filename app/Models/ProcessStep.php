@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 
 class ProcessStep extends Model
 {
-    use HasTranslations;
+    use Auditable, HasTranslations, SoftDeletes;
 
     /**
      * The attributes that are translatable.
@@ -19,6 +21,7 @@ class ProcessStep extends Model
         'icon',
         'sort_order',
         'is_active',
+        'image',
     ];
 
     protected $casts = [

@@ -102,6 +102,13 @@
                 </div>
             </div>
 
+            <label class="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <input type="hidden" name="is_active" value="0">
+                <input type="checkbox" name="is_active" value="1" class="rounded border-gray-300 text-green-700" {{ old('is_active', $user->is_active) ? 'checked' : '' }}>
+                <span><strong class="block text-sm text-gray-900">Active account</strong><small class="text-gray-500">Inactive users cannot sign in.</small></span>
+            </label>
+            @error('is_active')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+
             {{-- Roles Card --}}
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">

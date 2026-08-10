@@ -24,7 +24,8 @@ class RoleController extends Controller
      */
     public function create(): View
     {
-        return view('admin.roles.create');
+        $permissions = config('control-room.permissions');
+        return view('admin.roles.create', compact('permissions'));
     }
 
     /**
@@ -34,6 +35,8 @@ class RoleController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:roles,name',
+            'permissions' => 'nullable|array',
+            'permissions.*' => 'string|in:'.implode(',', array_keys(config('control-room.permissions'))),
         ]);
 
         Role::create($validated);
@@ -47,7 +50,8 @@ class RoleController extends Controller
      */
     public function edit(Role $role): View
     {
-        return view('admin.roles.edit', compact('role'));
+        $permissions = config('control-room.permissions');
+        return view('admin.roles.edit', compact('role', 'permissions'));
     }
 
     /**
@@ -57,7 +61,13 @@ class RoleController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:roles,name,' . $role->id,
+            'permissions' => 'nullable|array',
+            'permissions.*' => 'string|in:'.implode(',', array_keys(config('control-room.permissions'))),
         ]);
+
+        if ($role->name === 'admin') {
+            $validated['permissions'] = ['*'];
+        }
 
         $role->update($validated);
 
@@ -70,6 +80,9 @@ class RoleController extends Controller
      */
     public function destroy(Role $role): RedirectResponse
     {
+        if (in_array($role->name, array_keys(config('control-room.role_defaults')), true)) {
+            return back()->with('error', 'System roles cannot be deleted.');
+        }
         if ($role->users()->count() > 0) {
             return redirect()->route('admin.roles.index')
                 ->with('error', 'Cannot delete role with assigned users.');

@@ -9,8 +9,8 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\ProductImage;
 use App\Models\ProductSize;
+use App\Services\MediaUploadService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
@@ -59,9 +59,10 @@ class ProductController extends Controller
     /**
      * Store a newly created product.
      */
-    public function store(StoreProductRequest $request): RedirectResponse
+    public function store(StoreProductRequest $request, MediaUploadService $uploads): RedirectResponse
     {
         $validated = $request->validated();
+        $this->authorizePublish($request, $validated['status']);
 
         // Generate slug from French name
         if (empty($validated['slug'])) {
@@ -99,7 +100,23 @@ class ProductController extends Controller
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_featured' => $validated['is_featured'] ?? false,
             'is_active' => $validated['is_active'] ?? true,
+            'status' => $validated['status'],
+            'meta_title' => array_filter($validated['meta_title'] ?? []),
+            'meta_description' => array_filter($validated['meta_description'] ?? []),
+            'og_image' => $validated['og_image'] ?? null,
+            'focal_x' => $validated['focal_x'] ?? 50,
+            'focal_y' => $validated['focal_y'] ?? 50,
         ]);
+
+        if ($request->hasFile('image')) {
+            $medium = $uploads->store($request->file('image'), 'products');
+            $product->images()->create([
+                'image_path' => '/storage/'.$medium->path,
+                'alt_text' => $name['fr'] ?? null,
+                'is_primary' => true,
+                'sort_order' => 0,
+            ]);
+        }
 
         return redirect()->route('admin.products.edit', $product)
             ->with('success', 'Product created. Now add images.');
@@ -131,6 +148,7 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
         $validated = $request->validated();
+        $this->authorizePublish($request, $validated['status']);
 
         $product->update([
             'category_id' => $validated['category_id'] ?? null,
@@ -143,6 +161,10 @@ class ProductController extends Controller
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_featured' => $validated['is_featured'] ?? false,
             'is_active' => $validated['is_active'] ?? true,
+            'status' => $validated['status'],
+            'og_image' => $validated['og_image'] ?? null,
+            'focal_x' => $validated['focal_x'] ?? 50,
+            'focal_y' => $validated['focal_y'] ?? 50,
         ]);
 
         // Set translations
@@ -150,6 +172,8 @@ class ProductController extends Controller
             $product->setTranslation('name', $locale, $validated['name'][$locale] ?? null);
             $product->setTranslation('description', $locale, $validated['description'][$locale] ?? null);
             $product->setTranslation('short_description', $locale, $validated['short_description'][$locale] ?? null);
+            $product->setTranslation('meta_title', $locale, $validated['meta_title'][$locale] ?? null);
+            $product->setTranslation('meta_description', $locale, $validated['meta_description'][$locale] ?? null);
         }
         $product->save();
 
@@ -171,21 +195,16 @@ class ProductController extends Controller
     /**
      * Add image to product.
      */
-    public function addImage(Request $request, Product $product): RedirectResponse
+    public function addImage(Request $request, Product $product, MediaUploadService $uploads): RedirectResponse
     {
         $validated = $request->validate([
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
             'alt_text' => 'nullable|string|max:255',
             'is_primary' => 'boolean',
         ]);
 
-        // Handle file upload
-        if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $path = $file->storeAs('products', $filename, 'public');
-            $validated['image_path'] = '/storage/' . $path;
-        }
+        $medium = $uploads->store($request->file('image'), 'products');
+        $validated['image_path'] = '/storage/'.$medium->path;
 
         $validated['product_id'] = $product->id;
         $validated['is_primary'] = $request->has('is_primary');
@@ -208,16 +227,10 @@ class ProductController extends Controller
      */
     public function deleteImage(Product $product, ProductImage $image): RedirectResponse
     {
-        // Delete file from storage if it exists
-        if ($image->image_path && str_starts_with($image->image_path, '/storage/')) {
-            $path = str_replace('/storage/', '', $image->image_path);
-            Storage::disk('public')->delete($path);
-        }
-
         $image->delete();
 
         return redirect()->route('admin.products.edit', $product)
-            ->with('success', 'Image deleted successfully.');
+            ->with('success', 'Image removed from this product. The original remains in the media library.');
     }
 
     /**
@@ -255,5 +268,12 @@ class ProductController extends Controller
 
         return redirect()->route('admin.products.edit', $product)
             ->with('success', 'Size deleted successfully.');
+    }
+
+    private function authorizePublish(Request $request, string $status): void
+    {
+        if ($status === 'published') {
+            abort_unless($request->user()->hasPermission('content.publish'), 403, 'Publishing permission is required.');
+        }
     }
 }

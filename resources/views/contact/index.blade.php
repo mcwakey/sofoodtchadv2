@@ -20,12 +20,27 @@
             <div class="sf-field--wide"><button class="sf-btn sf-btn--primary sf-btn--lg" type="submit" :class="{'sf-btn--loading': submitting}" :disabled="submitting"><span x-show="submitting" class="sf-submit-spinner"></span><span x-text="submitting ? @js(__('site.contact.sending')) : @js(__('site.contact.send'))"></span></button></div>
         </form>
     </div></div>
-    <aside class="sf-contact-aside"><p class="sf-eyebrow">{{ __('site.contact.info') }}</p>@php($phone=setting('contact_phone','+235 66 29 32 20')) @php($email=setting('contact_email','contact@sofoodtchad.td')) @php($whatsapp=setting('contact_whatsapp','+235 66 29 32 20'))
-        <div class="sf-contact-methods"><div class="sf-contact-method"><span class="sf-contact-method__icon"><i data-lucide="map-pin"></i></span><span class="sf-contact-method__copy"><span class="sf-contact-method__label">{{ __('ui.address') }}</span><strong class="sf-contact-method__value">{{ __('site.contact.address') }}</strong></span></div><hr class="sf-divider"><a class="sf-contact-method" href="tel:{{ preg_replace('/\s+/', '', $phone) }}"><span class="sf-contact-method__icon"><i data-lucide="phone"></i></span><span class="sf-contact-method__copy"><span class="sf-contact-method__label">{{ __('site.contact.phone') }}</span><strong class="sf-contact-method__value" dir="ltr">{{ $phone }}</strong></span></a><hr class="sf-divider"><a class="sf-contact-method" href="mailto:{{ $email }}"><span class="sf-contact-method__icon"><i data-lucide="mail"></i></span><span class="sf-contact-method__copy"><span class="sf-contact-method__label">{{ __('site.contact.email') }}</span><strong class="sf-contact-method__value" dir="ltr">{{ $email }}</strong></span></a><hr class="sf-divider"><a class="sf-contact-method" href="https://wa.me/{{ preg_replace('/\D+/', '', $whatsapp) }}" target="_blank" rel="noopener"><span class="sf-contact-method__icon"><i data-lucide="message-circle"></i></span><span class="sf-contact-method__copy"><span class="sf-contact-method__label">WhatsApp</span><strong class="sf-contact-method__value">{{ __('fidelity.contact.whatsapp') }}</strong></span></a></div>
-        <div class="sf-contact-map">
-            <iframe class="sf-contact-map__frame" src="https://www.openstreetmap.org/export/embed.html?bbox=15.0157%2C12.0948%2C15.0957%2C12.1748&amp;layer=mapnik" title="{{ __('fidelity.contact.map_title') }}" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <div class="sf-contact-map__caption"><span class="sf-contact-map__pin"><i data-lucide="map-pin"></i></span><span><strong>{{ __('fidelity.contact.map_title') }}</strong><small>{{ __('fidelity.contact.map_text') }}</small></span><a href="https://www.openstreetmap.org/#map=13/12.1348/15.0557" target="_blank" rel="noopener">{{ __('fidelity.contact.map_link') }} <i data-lucide="external-link"></i></a></div>
-        </div>
+    @php
+        $phone = setting('contact_phone', '+235 66 29 32 20');
+        $email = setting('contact_email', 'contact@sofoodtchad.td');
+        $whatsapp = setting('contact_whatsapp', '+235 66 29 32 20');
+        $displayAddress = $location?->address ?: setting('contact_address', __('site.contact.address'));
+    @endphp
+    <aside class="sf-contact-aside"><p class="sf-eyebrow">{{ __('site.contact.info') }}</p>
+        <div class="sf-contact-methods"><div class="sf-contact-method"><span class="sf-contact-method__icon"><i data-lucide="map-pin"></i></span><span class="sf-contact-method__copy"><span class="sf-contact-method__label">{{ __('ui.address') }}</span><strong class="sf-contact-method__value">{{ $displayAddress }}</strong></span></div><hr class="sf-divider"><a class="sf-contact-method" href="tel:{{ preg_replace('/\s+/', '', $phone) }}"><span class="sf-contact-method__icon"><i data-lucide="phone"></i></span><span class="sf-contact-method__copy"><span class="sf-contact-method__label">{{ __('site.contact.phone') }}</span><strong class="sf-contact-method__value" dir="ltr">{{ $phone }}</strong></span></a><hr class="sf-divider"><a class="sf-contact-method" href="mailto:{{ $email }}"><span class="sf-contact-method__icon"><i data-lucide="mail"></i></span><span class="sf-contact-method__copy"><span class="sf-contact-method__label">{{ __('site.contact.email') }}</span><strong class="sf-contact-method__value" dir="ltr">{{ $email }}</strong></span></a><hr class="sf-divider"><a class="sf-contact-method" href="https://wa.me/{{ preg_replace('/\D+/', '', $whatsapp) }}" target="_blank" rel="noopener"><span class="sf-contact-method__icon"><i data-lucide="message-circle"></i></span><span class="sf-contact-method__copy"><span class="sf-contact-method__label">WhatsApp</span><strong class="sf-contact-method__value">{{ __('fidelity.contact.whatsapp') }}</strong></span></a></div>
+        @if($location)
+            @php
+                $lat = (float) $location->latitude; $lng = (float) $location->longitude; $delta = 0.04;
+                $bbox = implode('%2C', [$lng - $delta, $lat - $delta, $lng + $delta, $lat + $delta]);
+                $marker = $location->is_exact ? '&marker='.$lat.'%2C'.$lng : '';
+                $mapTitle = $location->is_exact ? $location->name : __('fidelity.contact.map_title');
+                $mapText = $location->is_exact ? $location->address : __('fidelity.contact.map_text');
+            @endphp
+            <div class="sf-contact-map">
+                <iframe class="sf-contact-map__frame" src="https://www.openstreetmap.org/export/embed.html?bbox={{ $bbox }}&amp;layer=mapnik{!! $marker !!}" title="{{ $mapTitle }}" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                <div class="sf-contact-map__caption"><span class="sf-contact-map__pin"><i data-lucide="map-pin"></i></span><span><strong>{{ $mapTitle }}</strong><small>{{ $mapText }}</small></span><a href="https://www.openstreetmap.org/#map={{ $location->zoom }}/{{ $lat }}/{{ $lng }}" target="_blank" rel="noopener">{{ __('fidelity.contact.map_link') }} <i data-lucide="external-link"></i></a></div>
+            </div>
+        @endif
     </aside>
 </div></section>
 

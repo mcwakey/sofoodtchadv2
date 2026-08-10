@@ -47,6 +47,9 @@
                     <option value="">All Messages</option>
                     <option value="unread" {{ request('status') === 'unread' ? 'selected' : '' }}>Unread</option>
                     <option value="read" {{ request('status') === 'read' ? 'selected' : '' }}>Read</option>
+                    <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In progress</option>
+                    <option value="resolved" {{ request('status') === 'resolved' ? 'selected' : '' }}>Resolved</option>
+                    <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Archived</option>
                 </select>
             </div>
 
@@ -150,12 +153,12 @@
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium" x-data="{ showViewModal: false, showDeleteModal: false }">
                                 <div class="flex items-center justify-end gap-2">
                                     {{-- View Button --}}
-                                    <button type="button" @click="showViewModal = true" class="text-blue-500 hover:text-blue-700 transition-colors" title="View Message">
+                                    <a href="{{ route('admin.messages.show', $message) }}" class="text-blue-500 hover:text-blue-700 transition-colors" title="Open enquiry">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                         </svg>
-                                    </button>
+                                    </a>
 
                                     {{-- Toggle Read Status --}}
                                     <form action="{{ route('admin.messages.toggle-read', $message) }}" method="POST" class="inline">

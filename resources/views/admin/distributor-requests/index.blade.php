@@ -16,6 +16,7 @@
                 @endif
             </p>
         </div>
+        <a href="{{ route('admin.distributor-requests.export', request()->only('status')) }}" class="mt-4 inline-flex rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-800 sm:mt-0">Export CSV</a>
     </div>
 @endsection
 
@@ -45,7 +46,10 @@
             <div class="w-full sm:w-40">
                 <select name="status" class="block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-green-500 focus:border-green-500">
                     <option value="">All Status</option>
-                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                    <option value="new" {{ request('status') === 'new' ? 'selected' : '' }}>New</option>
+                    <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In progress</option>
+                    <option value="resolved" {{ request('status') === 'resolved' ? 'selected' : '' }}>Resolved</option>
+                    <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Archived</option>
                     <option value="reviewed" {{ request('status') === 'reviewed' ? 'selected' : '' }}>Reviewed</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Approved</option>
                     <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>

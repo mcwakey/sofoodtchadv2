@@ -81,6 +81,21 @@
                 </div>
             </div>
 
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Permissions</h3>
+                    <p class="mt-1 text-sm text-gray-500">Super administrators always retain full access.</p>
+                </div>
+                <div class="grid gap-3 p-6 sm:grid-cols-2">
+                    @foreach($permissions as $key => $label)
+                        <label class="flex items-start gap-3 rounded-lg border border-gray-200 p-3">
+                            <input type="checkbox" name="permissions[]" value="{{ $key }}" class="mt-1 rounded border-gray-300 text-green-700" {{ in_array($key, old('permissions', $role->permissions ?? []), true) || in_array('*', $role->permissions ?? [], true) ? 'checked' : '' }} {{ $role->name === 'admin' ? 'disabled' : '' }}>
+                            <span><strong class="block text-sm text-gray-800">{{ $label }}</strong><small class="text-xs text-gray-500">{{ $key }}</small></span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
             {{-- Form Actions --}}
             <div class="flex items-center justify-end gap-3">
                 <a href="{{ route('admin.roles.index') }}" class="px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">

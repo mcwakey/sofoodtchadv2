@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class ContactMessageController extends Controller
@@ -16,11 +17,13 @@ class ContactMessageController extends Controller
         $query = ContactMessage::query();
 
         // Filter by status
-        if ($request->has('status')) {
+        if ($request->filled('status')) {
             if ($request->status === 'read') {
                 $query->read();
             } elseif ($request->status === 'unread') {
                 $query->unread();
+            } else {
+                $query->where('status', $request->status);
             }
         }
 
@@ -49,7 +52,24 @@ class ContactMessageController extends Controller
         // Mark as read when viewing
         $message->markAsRead();
 
-        return view('admin.messages.show', compact('message'));
+        $users = User::where('is_active', true)->orderBy('name')->get();
+        return view('admin.messages.show', compact('message', 'users'));
+    }
+
+    public function update(Request $request, ContactMessage $message)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:new,read,in_progress,resolved,archived',
+            'internal_note' => 'nullable|string|max:5000',
+            'assigned_to' => 'nullable|exists:users,id',
+        ]);
+
+        $validated['is_read'] = $validated['status'] !== 'new';
+        $validated['read_at'] = $validated['is_read'] ? ($message->read_at ?: now()) : null;
+        $validated['archived_at'] = $validated['status'] === 'archived' ? now() : null;
+        $message->update($validated);
+
+        return back()->with('success', 'Enquiry workflow updated.');
     }
 
     /**
@@ -73,10 +93,10 @@ class ContactMessageController extends Controller
      */
     public function destroy(ContactMessage $message)
     {
-        $message->delete();
+        $message->update(['status' => 'archived', 'archived_at' => now(), 'is_read' => true, 'read_at' => $message->read_at ?: now()]);
 
         return redirect()
             ->route('admin.messages.index')
-            ->with('success', 'Message deleted successfully.');
+            ->with('success', 'Message archived.');
     }
 }

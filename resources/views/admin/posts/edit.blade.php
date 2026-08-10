@@ -74,7 +74,7 @@
                                 :rows="3"
                             />
 
-                            <x-admin.translatable-textarea
+                            <x-admin.translatable-editor
                                 name="content"
                                 label="Content"
                                 :model="$post"
@@ -184,7 +184,10 @@
                             </label>
                             <select id="status" name="status" class="block w-full">
                                 <option value="draft" {{ old('status', $post->status) === 'draft' ? 'selected' : '' }}>Draft</option>
-                                <option value="published" {{ old('status', $post->status) === 'published' ? 'selected' : '' }}>Published</option>
+                                @if(auth()->user()->hasPermission('content.publish'))
+                                    <option value="published" {{ old('status', $post->status) === 'published' ? 'selected' : '' }}>Published</option>
+                                    <option value="scheduled" {{ old('status', $post->status) === 'scheduled' ? 'selected' : '' }}>Scheduled</option>
+                                @endif
                                 <option value="archived" {{ old('status', $post->status) === 'archived' ? 'selected' : '' }}>Archived</option>
                             </select>
                         </div>
@@ -214,6 +217,11 @@
                             >
                         </div>
 
+                        <label class="flex items-center gap-2 text-sm text-gray-700">
+                            <input type="checkbox" name="is_featured" value="1" class="rounded border-gray-300 text-green-700" {{ old('is_featured', $post->is_featured) ? 'checked' : '' }}>
+                            Feature this article
+                        </label>
+
                         {{-- Meta Info --}}
                         <div class="py-2 border-t border-gray-100 text-sm text-gray-500">
                             <p>Created: {{ $post->created_at->format('M d, Y') }}</p>
@@ -225,6 +233,7 @@
                     </div>
 
                     <div class="mt-6 flex gap-3">
+                        <a href="{{ route('admin.posts.preview', ['post' => $post, 'lang' => 'fr']) }}" target="_blank" class="inline-flex items-center justify-center rounded-lg border border-green-700 px-4 py-2.5 text-sm font-semibold text-green-800">Preview</a>
                         <button type="submit" class="flex-1 inline-flex justify-center items-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700 transition-colors">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>

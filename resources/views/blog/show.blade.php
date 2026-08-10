@@ -2,7 +2,9 @@
 @section('title', clean_public_title($post->meta_title ?: $post->title).' — '.__('site.brand.name'))
 @section('meta_description', $post->meta_description ?: ($post->excerpt ?: Str::limit(strip_tags($post->content), 155)))
 @section('og_type', 'article')
-@section('og_image', $post->image_url ?: asset('assets/photography/hero-08.jpg'))
+@section('og_title', $post->og_title ?: $post->title)
+@section('og_description', $post->og_description ?: ($post->meta_description ?: $post->excerpt))
+@section('og_image', $post->og_image ? media_url($post->og_image) : ($post->image_url ?: asset('assets/photography/hero-08.jpg')))
 
 @section('content')
 <article>

@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 
 class Partner extends Model
 {
-    use HasTranslations;
+    use Auditable, HasTranslations, SoftDeletes;
 
     /**
      * The attributes that are translatable.
@@ -23,6 +25,8 @@ class Partner extends Model
         'is_featured',
         'is_active',
         'sort_order',
+        'status',
+        'logo_source_note',
     ];
 
     protected $casts = [
@@ -38,7 +42,7 @@ class Partner extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+        return $query->where('is_active', true)->where('status', 'published');
     }
 
     public function scopeFeatured($query)

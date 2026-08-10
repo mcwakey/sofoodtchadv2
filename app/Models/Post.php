@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
@@ -10,12 +12,12 @@ use Spatie\Translatable\HasTranslations;
 
 class Post extends Model
 {
-    use HasTranslations;
+    use Auditable, HasTranslations, SoftDeletes;
 
     /**
      * The attributes that are translatable.
      */
-    public array $translatable = ['title', 'excerpt', 'content', 'meta_title', 'meta_description'];
+    public array $translatable = ['title', 'excerpt', 'content', 'meta_title', 'meta_description', 'og_title', 'og_description'];
 
     protected $fillable = [
         'user_id',
@@ -29,10 +31,19 @@ class Post extends Model
         'meta_title',
         'meta_description',
         'published_at',
+        'is_featured',
+        'og_title',
+        'og_description',
+        'og_image',
+        'focal_x',
+        'focal_y',
     ];
 
     protected $casts = [
         'published_at' => 'datetime',
+        'is_featured' => 'boolean',
+        'focal_x' => 'decimal:2',
+        'focal_y' => 'decimal:2',
     ];
 
     public const TYPE_BLOG = 'blog';
@@ -42,6 +53,8 @@ class Post extends Model
     public const STATUS_DRAFT = 'draft';
 
     public const STATUS_PUBLISHED = 'published';
+
+    public const STATUS_SCHEDULED = 'scheduled';
 
     public const STATUS_ARCHIVED = 'archived';
 
@@ -75,7 +88,7 @@ class Post extends Model
 
     public function scopePublished($query)
     {
-        return $query->where('status', self::STATUS_PUBLISHED)
+        return $query->whereIn('status', [self::STATUS_PUBLISHED, self::STATUS_SCHEDULED])
             ->where('published_at', '<=', now());
     }
 

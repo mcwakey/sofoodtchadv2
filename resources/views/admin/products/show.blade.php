@@ -43,7 +43,7 @@
                 {{-- Primary Image --}}
                 @if($product->primaryImage)
                     <div class="aspect-video bg-gray-100">
-                        <img src="{{ $product->primaryImage->image_path }}" alt="{{ $product->primaryImage->alt_text ?? $product->name }}" class="w-full h-full object-cover">
+                        <img src="{{ media_url($product->primaryImage->image_path) }}" alt="{{ $product->primaryImage->alt_text ?? $product->name }}" class="w-full h-full object-cover">
                     </div>
                 @else
                     <div class="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
@@ -99,7 +99,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                         @foreach($product->images as $image)
                             <div class="relative group aspect-square rounded-lg overflow-hidden bg-gray-100">
-                                <img src="{{ $image->image_path }}" alt="{{ $image->alt_text }}" class="w-full h-full object-cover transition-transform group-hover:scale-105">
+                                <img src="{{ media_url($image->image_path) }}" alt="{{ $image->alt_text }}" class="w-full h-full object-cover transition-transform group-hover:scale-105">
                                 @if($image->is_primary)
                                     <span class="absolute top-2 left-2 px-2 py-0.5 bg-green-500 text-white text-xs font-medium rounded shadow">Primary</span>
                                 @endif

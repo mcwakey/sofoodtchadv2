@@ -6,7 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#294E2D">
     <title>@yield('title', __('site.brand.name'))</title>
-    <meta name="description" content="@yield('meta_description', __('site.brand.description'))">
+    <meta name="description" content="@yield('meta_description', setting('seo_default_description', __('site.brand.description')))">
+    @if(config('control-room.preview'))<meta name="robots" content="noindex,nofollow">@endif
     <script type="text/javascript">
         (() => {
             try {
@@ -26,13 +27,13 @@
     <meta property="og:site_name" content="{{ __('site.brand.name') }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:url" content="@yield('canonical', canonical_url())">
-    <meta property="og:title" content="@yield('title', __('site.brand.name'))">
-    <meta property="og:description" content="@yield('meta_description', __('site.brand.description'))">
-    <meta property="og:image" content="@yield('og_image', asset('assets/photography/hero-08.jpg'))">
+    <meta property="og:title" content="@yield('og_title', trim($__env->yieldContent('title', __('site.brand.name'))))">
+    <meta property="og:description" content="@yield('og_description', trim($__env->yieldContent('meta_description', setting('seo_default_description', __('site.brand.description')))))">
+    <meta property="og:image" content="@yield('og_image', setting('seo_social_image') ?: asset('assets/photography/hero-08.jpg'))">
     <meta property="og:locale" content="{{ app()->getLocale() }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="{{ asset('assets/brand/sofood-logo.png') }}">
-    @if(setting('seo_google_analytics'))<meta name="ga-measurement-id" content="{{ setting('seo_google_analytics') }}">@endif
+    @if(setting('analytics_enabled') && setting('analytics_measurement_id'))<meta name="ga-measurement-id" content="{{ setting('analytics_measurement_id') }}">@endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
@@ -52,7 +53,7 @@
     </main>
     <x-footer />
 
-    @if(setting('seo_google_analytics') && !request()->cookie('sf_analytics_consent'))
+    @if(setting('analytics_enabled') && setting('analytics_measurement_id') && !request()->cookie('sf_analytics_consent'))
         <aside class="sf-cookie-consent sf-stack sf-stack--sm" x-data="cookieConsent" aria-label="Cookies">
             <p>{{ __('site.cookie.text') }} <a href="{{ route('legal.privacy') }}">{{ __('site.cookie.learn') }}</a></p>
             <div class="sf-cluster">

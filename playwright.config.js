@@ -4,7 +4,9 @@ export default defineConfig({
     testDir: './tests/Browser',
     timeout: 90_000,
     fullyParallel: true,
-    workers: 3,
+    // PHP's local development server is single-threaded. A serial browser run
+    // avoids exhausting Windows sockets while traversing the full route matrix.
+    workers: 1,
     reporter: 'line',
     use: {
         baseURL: 'http://127.0.0.1:8011',

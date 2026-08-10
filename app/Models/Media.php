@@ -2,13 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 
 class Media extends Model
 {
+    use Auditable, SoftDeletes;
     protected $fillable = [
         'user_id',
         'name',
@@ -22,11 +26,15 @@ class Media extends Model
         'title',
         'description',
         'custom_properties',
+        'width', 'height', 'focal_x', 'focal_y', 'alt_translations',
     ];
 
     protected $casts = [
         'custom_properties' => 'array',
         'size' => 'integer',
+        'alt_translations' => 'array',
+        'focal_x' => 'decimal:2',
+        'focal_y' => 'decimal:2',
     ];
 
     protected $appends = ['url', 'thumbnail_url', 'human_readable_size'];
@@ -125,9 +133,50 @@ class Media extends Model
         return $query->where('collection', $collection);
     }
 
-    public function delete()
+    public function referenceCount(): int
+    {
+        $path = $this->path;
+        $publicPath = '/storage/'.$path;
+        $count = $this->products()->count() + $this->posts()->count() + $this->pages()->count();
+
+        if (Schema::hasTable('product_images')) {
+            $count += ProductImage::query()->whereIn('image_path', [$path, $publicPath])->count();
+        }
+        if (Schema::hasTable('post_images')) {
+            $count += PostImage::query()->whereIn('image_path', [$path, $publicPath])->count();
+        }
+        if (Schema::hasTable('posts')) {
+            $count += Post::withTrashed()->where(fn ($query) => $query
+                ->whereIn('featured_image', [$path, $publicPath])
+                ->orWhereIn('og_image', [$path, $publicPath]))->count();
+        }
+        if (Schema::hasTable('partners')) {
+            $count += Partner::withTrashed()->whereIn('logo', [$path, $publicPath])->count();
+        }
+        if (Schema::hasTable('process_steps')) {
+            $count += ProcessStep::withTrashed()->whereIn('image', [$path, $publicPath])->count();
+        }
+        if (Schema::hasTable('content_blocks')) {
+            $count += ContentBlock::withTrashed()->where('media', 'like', '%'.$path.'%')->count();
+        }
+        if (Schema::hasTable('settings')) {
+            $count += Setting::query()->where('value', 'like', '%'.$path.'%')->count();
+        }
+
+        return $count;
+    }
+
+    public function isReferenced(): bool
+    {
+        return $this->referenceCount() > 0;
+    }
+
+    public function purge(): bool
     {
         Storage::disk($this->disk)->delete($this->path);
-        return parent::delete();
+        foreach ((array) data_get($this->custom_properties, 'derivatives', []) as $path) {
+            Storage::disk($this->disk)->delete($path);
+        }
+        return (bool) $this->forceDelete();
     }
 }

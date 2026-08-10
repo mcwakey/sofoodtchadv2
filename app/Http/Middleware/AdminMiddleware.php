@@ -23,7 +23,7 @@ class AdminMiddleware
 
         $user = Auth::user();
 
-        if (!$user->hasRole('admin') && !$user->hasRole('editor')) {
+        if (! $user->is_active || ! collect(['admin', 'content_manager', 'editor', 'translator'])->contains(fn ($role) => $user->hasRole($role))) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Forbidden'], 403);
             }

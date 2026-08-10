@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class ContactMessage extends Model
 {
-    use HasFactory;
+    use Auditable, HasFactory;
 
     protected $fillable = [
         'name',
@@ -18,11 +19,13 @@ class ContactMessage extends Model
         'message',
         'is_read',
         'read_at',
+        'status', 'internal_note', 'locale', 'ip_address', 'user_agent', 'assigned_to', 'archived_at',
     ];
 
     protected $casts = [
         'is_read' => 'boolean',
         'read_at' => 'datetime',
+        'archived_at' => 'datetime',
     ];
 
     /**
@@ -54,6 +57,11 @@ class ContactMessage extends Model
         }
 
         return true;
+    }
+
+    public function assignee()
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
     }
 
     /**

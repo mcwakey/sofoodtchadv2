@@ -56,6 +56,8 @@
                             <dt class="text-gray-500 dark:text-gray-400">Size</dt>
                             <dd class="text-gray-900 dark:text-white">{{ $media->human_readable_size }}</dd>
                         </div>
+                        <div class="flex justify-between"><dt class="text-gray-500">Dimensions</dt><dd class="text-gray-900">{{ $media->width && $media->height ? $media->width.' × '.$media->height : '—' }}</dd></div>
+                        <div class="flex justify-between"><dt class="text-gray-500">Usage</dt><dd class="text-gray-900">{{ $media->referenceCount() }} references</dd></div>
                         <div class="flex justify-between">
                             <dt class="text-gray-500 dark:text-gray-400">Uploaded</dt>
                             <dd class="text-gray-900 dark:text-white">{{ $media->created_at->format('M d, Y') }}</dd>
@@ -112,6 +114,10 @@
                             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
                         @enderror
                     </div>
+
+                    <fieldset class="rounded-lg border border-gray-200 p-4"><legend class="px-2 text-sm font-semibold">Alt text by language</legend><div class="grid gap-3 sm:grid-cols-3">@foreach(config('control-room.locales') as $locale => $label)<label class="text-sm">{{ strtoupper($locale) }}<input name="alt_translations[{{ $locale }}]" value="{{ old("alt_translations.{$locale}", data_get($media->alt_translations, $locale)) }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" class="mt-1 block w-full rounded-lg border-gray-300"></label>@endforeach</div></fieldset>
+
+                    <div class="grid gap-4 sm:grid-cols-2"><label class="text-sm">Focal point X %<input type="number" name="focal_x" min="0" max="100" step=".1" value="{{ old('focal_x', $media->focal_x) }}" class="mt-1 block w-full rounded-lg border-gray-300"></label><label class="text-sm">Focal point Y %<input type="number" name="focal_y" min="0" max="100" step=".1" value="{{ old('focal_y', $media->focal_y) }}" class="mt-1 block w-full rounded-lg border-gray-300"></label></div>
 
                     {{-- Alt Text --}}
                     <div>
@@ -201,13 +207,13 @@
                     <h3 class="text-lg font-semibold text-red-600 dark:text-red-400">Danger Zone</h3>
                 </div>
                 <div class="p-6">
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Permanently delete this file. This action cannot be undone.</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Archive this item. Original and optimized files remain recoverable.</p>
                     <button
                         type="button"
                         @click="showDeleteModal = true"
                         class="px-4 py-2.5 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-sm font-semibold rounded-lg border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
                     >
-                        Delete This File
+                        Archive Media
                     </button>
                 </div>
             </div>
@@ -247,10 +253,10 @@
                             </div>
                         </div>
                         <div class="p-6 text-center">
-                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Delete File</h3>
-                            <p class="text-gray-600 dark:text-gray-400 mb-2">Are you sure you want to delete</p>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Archive media</h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-2">Archive this media record?</p>
                             <p class="text-lg font-medium text-gray-900 dark:text-white mb-4">"{{ $media->name }}"?</p>
-                            <p class="text-sm text-gray-500 dark:text-gray-500">This action cannot be undone.</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-500">The original and optimized files remain recoverable.</p>
                         </div>
                         <div class="p-6 pt-0 flex gap-3">
                             <button type="button" @click="showDeleteModal = false" class="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
@@ -260,7 +266,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">
-                                    Yes, Delete
+                                    Archive
                                 </button>
                             </form>
                         </div>

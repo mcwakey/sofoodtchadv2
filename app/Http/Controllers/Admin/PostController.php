@@ -7,9 +7,10 @@ use App\Http\Requests\Admin\StorePostRequest;
 use App\Http\Requests\Admin\UpdatePostRequest;
 use App\Models\Post;
 use App\Models\PostImage;
+use App\Services\MediaUploadService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\URL;
 
 class PostController extends Controller
 {
@@ -35,9 +36,10 @@ class PostController extends Controller
         return view('admin.posts.create');
     }
 
-    public function store(StorePostRequest $request)
+    public function store(StorePostRequest $request, MediaUploadService $uploads)
     {
         $validated = $request->validated();
+        $this->authorizePublish($request, $validated['status']);
 
         // Generate slug from French title
         if (empty($validated['slug'])) {
@@ -55,16 +57,28 @@ class PostController extends Controller
         // Handle featured image
         $featuredImage = null;
         if ($request->hasFile('featured_image')) {
-            $featuredImage = $request->file('featured_image')->store('posts', 'public');
+            $featuredImage = $uploads->store($request->file('featured_image'), 'posts')->path;
         }
+        $ogImage = $request->hasFile('og_image') ? $uploads->store($request->file('og_image'), 'posts-og')->path : null;
 
         $post = Post::create([
             'user_id' => auth()->id(),
+            'title' => array_filter($validated['title']),
+            'excerpt' => array_filter($validated['excerpt'] ?? []),
+            'content' => collect($validated['content'] ?? [])->map(fn ($value) => safe_rich_text($value))->filter()->all(),
+            'meta_title' => array_filter($validated['meta_title'] ?? []),
+            'meta_description' => array_filter($validated['meta_description'] ?? []),
+            'og_title' => array_filter($validated['og_title'] ?? []),
+            'og_description' => array_filter($validated['og_description'] ?? []),
             'slug' => $validated['slug'],
             'featured_image' => $featuredImage,
             'type' => $validated['type'],
             'status' => $validated['status'],
             'published_at' => $publishedAt,
+            'is_featured' => $request->boolean('is_featured'),
+            'og_image' => $ogImage,
+            'focal_x' => $validated['focal_x'] ?? 50,
+            'focal_y' => $validated['focal_y'] ?? 50,
         ]);
 
         // Set translations
@@ -76,13 +90,19 @@ class PostController extends Controller
                 $post->setTranslation('excerpt', $locale, $validated['excerpt'][$locale]);
             }
             if (!empty($validated['content'][$locale])) {
-                $post->setTranslation('content', $locale, $validated['content'][$locale]);
+                $post->setTranslation('content', $locale, safe_rich_text($validated['content'][$locale]));
             }
             if (!empty($validated['meta_title'][$locale])) {
                 $post->setTranslation('meta_title', $locale, $validated['meta_title'][$locale]);
             }
             if (!empty($validated['meta_description'][$locale])) {
                 $post->setTranslation('meta_description', $locale, $validated['meta_description'][$locale]);
+            }
+            if (!empty($validated['og_title'][$locale])) {
+                $post->setTranslation('og_title', $locale, $validated['og_title'][$locale]);
+            }
+            if (!empty($validated['og_description'][$locale])) {
+                $post->setTranslation('og_description', $locale, $validated['og_description'][$locale]);
             }
         }
         $post->save();
@@ -97,9 +117,19 @@ class PostController extends Controller
         return view('admin.posts.edit', compact('post'));
     }
 
-    public function update(UpdatePostRequest $request, Post $post)
+    public function preview(Request $request, Post $post)
+    {
+        $url = URL::temporarySignedRoute('preview.post', now()->addMinutes(30), [
+            'post' => $post,
+            'lang' => $request->input('lang', 'fr'),
+        ]);
+        return redirect()->away($url);
+    }
+
+    public function update(UpdatePostRequest $request, Post $post, MediaUploadService $uploads)
     {
         $validated = $request->validated();
+        $this->authorizePublish($request, $validated['status']);
 
         // Handle published_at
         $publishedAt = $post->published_at;
@@ -112,10 +142,11 @@ class PostController extends Controller
         // Handle featured image
         $featuredImage = $post->featured_image;
         if ($request->hasFile('featured_image')) {
-            if ($post->featured_image) {
-                Storage::disk('public')->delete($post->featured_image);
-            }
-            $featuredImage = $request->file('featured_image')->store('posts', 'public');
+            $featuredImage = $uploads->store($request->file('featured_image'), 'posts')->path;
+        }
+        $ogImage = $post->og_image;
+        if ($request->hasFile('og_image')) {
+            $ogImage = $uploads->store($request->file('og_image'), 'posts-og')->path;
         }
 
         $post->update([
@@ -124,15 +155,21 @@ class PostController extends Controller
             'type' => $validated['type'],
             'status' => $validated['status'],
             'published_at' => $publishedAt,
+            'is_featured' => $request->boolean('is_featured'),
+            'og_image' => $ogImage,
+            'focal_x' => $validated['focal_x'] ?? 50,
+            'focal_y' => $validated['focal_y'] ?? 50,
         ]);
 
         // Set translations
         foreach (['fr', 'en', 'ar'] as $locale) {
             $post->setTranslation('title', $locale, $validated['title'][$locale] ?? '');
             $post->setTranslation('excerpt', $locale, $validated['excerpt'][$locale] ?? '');
-            $post->setTranslation('content', $locale, $validated['content'][$locale] ?? '');
+            $post->setTranslation('content', $locale, safe_rich_text($validated['content'][$locale] ?? ''));
             $post->setTranslation('meta_title', $locale, $validated['meta_title'][$locale] ?? '');
             $post->setTranslation('meta_description', $locale, $validated['meta_description'][$locale] ?? '');
+            $post->setTranslation('og_title', $locale, $validated['og_title'][$locale] ?? '');
+            $post->setTranslation('og_description', $locale, $validated['og_description'][$locale] ?? '');
         }
         $post->save();
 
@@ -142,21 +179,13 @@ class PostController extends Controller
 
     public function destroy(Post $post)
     {
-        if ($post->featured_image) {
-            Storage::disk('public')->delete($post->featured_image);
-        }
-
-        foreach ($post->images as $image) {
-            Storage::disk('public')->delete($image->image_path);
-        }
-
         $post->delete();
 
         return redirect()->route('admin.posts.index')
             ->with('success', 'Post deleted successfully.');
     }
 
-    public function addImage(Request $request, Post $post)
+    public function addImage(Request $request, Post $post, MediaUploadService $uploads)
     {
         $request->validate([
             'image' => 'required|image|max:2048',
@@ -164,7 +193,7 @@ class PostController extends Controller
             'caption' => 'nullable|string|max:255',
         ]);
 
-        $path = $request->file('image')->store('posts/gallery', 'public');
+        $path = $uploads->store($request->file('image'), 'posts-gallery')->path;
 
         $post->images()->create([
             'image_path' => $path,
@@ -182,9 +211,15 @@ class PostController extends Controller
             abort(404);
         }
 
-        Storage::disk('public')->delete($image->image_path);
         $image->delete();
 
-        return back()->with('success', 'Image deleted successfully.');
+        return back()->with('success', 'Image removed from this article. The original remains in the media library.');
+    }
+
+    private function authorizePublish(Request $request, string $status): void
+    {
+        if (in_array($status, ['published', 'scheduled'], true)) {
+            abort_unless($request->user()->hasPermission('content.publish'), 403, 'Publishing permission is required.');
+        }
     }
 }

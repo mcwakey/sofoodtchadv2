@@ -17,6 +17,13 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\LegalController;
 use App\Http\Controllers\Admin\HeroController;
+use App\Http\Controllers\Admin\WebsiteContentController;
+use App\Http\Controllers\Admin\LocationController;
+use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\SearchController;
+use App\Http\Controllers\Admin\TranslationController;
+use App\Http\Controllers\Admin\RedirectController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Auth\AdminAuthController;
 
 /*
@@ -32,21 +39,44 @@ use App\Http\Controllers\Auth\AdminAuthController;
 // Guest admin routes (login)
 Route::middleware('guest')->group(function () {
     Route::get('login', [AdminAuthController::class, 'showLogin'])->name('admin.login');
-    Route::post('login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
+    Route::post('login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1')->name('admin.login.submit');
 });
 
 // Authenticated admin routes
 Route::middleware('admin')->group(function () {
     // Dashboard
-    Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
-    Route::get('dashboard', [DashboardController::class, 'index'])->name('admin.dashboard.index');
+    Route::get('/', [DashboardController::class, 'index'])->middleware('permission:dashboard.view')->name('admin.dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->middleware('permission:dashboard.view')->name('admin.dashboard.index');
 
     // Logout
     Route::post('logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
+    Route::get('website/{page}', [WebsiteContentController::class, 'edit'])->whereIn('page', ['homepage', 'about', 'export'])->name('admin.website.edit');
+    Route::put('website/{page}', [WebsiteContentController::class, 'update'])->whereIn('page', ['homepage', 'about', 'export'])->name('admin.website.update');
+    Route::get('website/{page}/preview', [WebsiteContentController::class, 'preview'])->whereIn('page', ['homepage', 'about', 'export'])->name('admin.website.preview');
+    Route::get('contact-location', [LocationController::class, 'edit'])->middleware('permission:settings.manage')->name('admin.location.edit');
+    Route::put('contact-location', [LocationController::class, 'update'])->middleware('permission:settings.manage')->name('admin.location.update');
+    Route::get('search', [SearchController::class, 'index'])->name('admin.search.index');
+    Route::get('translations', [TranslationController::class, 'index'])->middleware('permission:translations.manage')->name('admin.translations.index');
+    Route::get('translations/{type}/{id}', [TranslationController::class, 'edit'])->middleware('permission:translations.manage')->name('admin.translations.edit');
+    Route::put('translations/{type}/{id}', [TranslationController::class, 'update'])->middleware('permission:translations.manage')->name('admin.translations.update');
+    Route::get('activity', [ActivityController::class, 'index'])->middleware('permission:activity.view')->name('admin.activity.index');
+    Route::post('revisions/{revision}/restore', [ActivityController::class, 'restore'])->middleware('permission:activity.view')->name('admin.revisions.restore');
+    Route::get('seo', [SeoController::class, 'edit'])->middleware('permission:seo.manage')->name('admin.seo.edit');
+    Route::put('seo', [SeoController::class, 'update'])->middleware('permission:seo.manage')->name('admin.seo.update');
+    Route::resource('redirects', RedirectController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->middleware('permission:seo.manage')
+        ->names([
+            'index' => 'admin.redirects.index',
+            'store' => 'admin.redirects.store',
+            'update' => 'admin.redirects.update',
+            'destroy' => 'admin.redirects.destroy',
+        ]);
+
     // User management (admin only)
-    Route::middleware('role:admin')->group(function () {
-        Route::resource('users', UserController::class)->names([
+    Route::middleware(['role:admin', 'permission:users.manage'])->group(function () {
+        Route::resource('users', UserController::class)->except('show')->names([
             'index' => 'admin.users.index',
             'create' => 'admin.users.create',
             'store' => 'admin.users.store',
@@ -55,7 +85,7 @@ Route::middleware('admin')->group(function () {
             'destroy' => 'admin.users.destroy',
         ]);
 
-        Route::resource('roles', RoleController::class)->names([
+        Route::resource('roles', RoleController::class)->except('show')->names([
             'index' => 'admin.roles.index',
             'create' => 'admin.roles.create',
             'store' => 'admin.roles.store',
@@ -74,27 +104,27 @@ Route::middleware('admin')->group(function () {
         'edit' => 'admin.pages.edit',
         'update' => 'admin.pages.update',
         'destroy' => 'admin.pages.destroy',
-    ]);
+    ])->middleware('permission:about.manage');
 
     // Page sections management
     Route::post('pages/{page}/sections', [PageSectionController::class, 'store'])
-        ->name('admin.pages.sections.store');
+        ->middleware('permission:about.manage')->name('admin.pages.sections.store');
     Route::put('pages/{page}/sections/{section}', [PageSectionController::class, 'update'])
-        ->name('admin.pages.sections.update');
+        ->middleware('permission:about.manage')->name('admin.pages.sections.update');
     Route::delete('pages/{page}/sections/{section}', [PageSectionController::class, 'destroy'])
-        ->name('admin.pages.sections.destroy');
+        ->middleware('permission:about.manage')->name('admin.pages.sections.destroy');
     Route::post('pages/{page}/sections/reorder', [PageSectionController::class, 'reorder'])
-        ->name('admin.pages.sections.reorder');
+        ->middleware('permission:about.manage')->name('admin.pages.sections.reorder');
 
     // Category management
-    Route::resource('categories', CategoryController::class)->names([
+    Route::resource('categories', CategoryController::class)->except('show')->names([
         'index' => 'admin.categories.index',
         'create' => 'admin.categories.create',
         'store' => 'admin.categories.store',
         'edit' => 'admin.categories.edit',
         'update' => 'admin.categories.update',
         'destroy' => 'admin.categories.destroy',
-    ]);
+    ])->middleware('permission:products.manage');
 
     // Product management
     Route::resource('products', ProductController::class)->names([
@@ -105,29 +135,29 @@ Route::middleware('admin')->group(function () {
         'edit' => 'admin.products.edit',
         'update' => 'admin.products.update',
         'destroy' => 'admin.products.destroy',
-    ]);
+    ])->middleware('permission:products.manage');
 
     // Product images
     Route::post('products/{product}/images', [ProductController::class, 'addImage'])
-        ->name('admin.products.images.store');
+        ->middleware('permission:products.manage')->name('admin.products.images.store');
     Route::delete('products/{product}/images/{image}', [ProductController::class, 'deleteImage'])
-        ->name('admin.products.images.destroy');
+        ->middleware('permission:products.manage')->name('admin.products.images.destroy');
 
     // Product sizes
     Route::post('products/{product}/sizes', [ProductController::class, 'addSize'])
-        ->name('admin.products.sizes.store');
+        ->middleware('permission:products.manage')->name('admin.products.sizes.store');
     Route::delete('products/{product}/sizes/{size}', [ProductController::class, 'deleteSize'])
-        ->name('admin.products.sizes.destroy');
+        ->middleware('permission:products.manage')->name('admin.products.sizes.destroy');
 
     // Process steps management
-    Route::resource('process-steps', ProcessStepController::class)->names([
+    Route::resource('process-steps', ProcessStepController::class)->except('show')->names([
         'index' => 'admin.process-steps.index',
         'create' => 'admin.process-steps.create',
         'store' => 'admin.process-steps.store',
         'edit' => 'admin.process-steps.edit',
         'update' => 'admin.process-steps.update',
         'destroy' => 'admin.process-steps.destroy',
-    ]);
+    ])->middleware('permission:process.manage');
 
     // Posts management
     Route::resource('posts', PostController::class)->names([
@@ -138,23 +168,24 @@ Route::middleware('admin')->group(function () {
         'edit' => 'admin.posts.edit',
         'update' => 'admin.posts.update',
         'destroy' => 'admin.posts.destroy',
-    ]);
+    ])->middleware('permission:articles.manage');
+    Route::get('posts/{post}/preview', [PostController::class, 'preview'])->middleware('permission:articles.manage')->name('admin.posts.preview');
 
     // Post images
     Route::post('posts/{post}/images', [PostController::class, 'addImage'])
-        ->name('admin.posts.images.store');
+        ->middleware('permission:articles.manage')->name('admin.posts.images.store');
     Route::delete('posts/{post}/images/{image}', [PostController::class, 'deleteImage'])
-        ->name('admin.posts.images.destroy');
+        ->middleware('permission:articles.manage')->name('admin.posts.images.destroy');
 
     // Partners management
-    Route::resource('partners', PartnerController::class)->names([
+    Route::resource('partners', PartnerController::class)->except('show')->names([
         'index' => 'admin.partners.index',
         'create' => 'admin.partners.create',
         'store' => 'admin.partners.store',
         'edit' => 'admin.partners.edit',
         'update' => 'admin.partners.update',
         'destroy' => 'admin.partners.destroy',
-    ]);
+    ])->middleware('permission:partners.manage');
 
     // Distributor requests management
     Route::resource('distributor-requests', DistributorRequestController::class)->names([
@@ -162,7 +193,9 @@ Route::middleware('admin')->group(function () {
         'show' => 'admin.distributor-requests.show',
         'update' => 'admin.distributor-requests.update',
         'destroy' => 'admin.distributor-requests.destroy',
-    ])->except(['create', 'store', 'edit']);
+    ])->except(['create', 'store', 'edit'])->middleware('permission:enquiries.manage');
+    Route::get('distributor-requests-export', [DistributorRequestController::class, 'export'])
+        ->middleware('permission:enquiries.manage')->name('admin.distributor-requests.export');
 
     // Media management
     Route::resource('media', MediaController::class)->names([
@@ -173,15 +206,22 @@ Route::middleware('admin')->group(function () {
         'edit' => 'admin.media.edit',
         'update' => 'admin.media.update',
         'destroy' => 'admin.media.destroy',
-    ]);
-    Route::get('media-picker', [MediaController::class, 'picker'])->name('admin.media.picker');
-    Route::post('media/bulk-delete', [MediaController::class, 'bulkDelete'])->name('admin.media.bulk-delete');
+    ])->middleware('permission:media.manage');
+    Route::get('media-picker', [MediaController::class, 'picker'])->middleware('permission:media.manage')->name('admin.media.picker');
+    Route::post('media/bulk-delete', [MediaController::class, 'bulkDelete'])->middleware('permission:media.manage')->name('admin.media.bulk-delete');
 
     // Contact messages management
-    Route::get('messages', [ContactMessageController::class, 'index'])->name('admin.messages.index');
-    Route::get('messages/{message}', [ContactMessageController::class, 'show'])->name('admin.messages.show');
-    Route::post('messages/{message}/toggle-read', [ContactMessageController::class, 'toggleRead'])->name('admin.messages.toggle-read');
-    Route::delete('messages/{message}', [ContactMessageController::class, 'destroy'])->name('admin.messages.destroy');
+    Route::get('messages', [ContactMessageController::class, 'index'])->middleware('permission:enquiries.manage')->name('admin.messages.index');
+    Route::get('messages/{message}', [ContactMessageController::class, 'show'])->middleware('permission:enquiries.manage')->name('admin.messages.show');
+    Route::put('messages/{message}', [ContactMessageController::class, 'update'])->middleware('permission:enquiries.manage')->name('admin.messages.update');
+    Route::post('messages/{message}/toggle-read', [ContactMessageController::class, 'toggleRead'])->middleware('permission:enquiries.manage')->name('admin.messages.toggle-read');
+    Route::delete('messages/{message}', [ContactMessageController::class, 'destroy'])->middleware('permission:enquiries.manage')->name('admin.messages.destroy');
+
+    Route::middleware('permission:homepage.manage')->group(function () {
+        Route::get('hero', [HeroController::class, 'index'])->name('admin.hero.index');
+        Route::put('hero', [HeroController::class, 'update'])->name('admin.hero.update');
+        Route::post('hero/delete-slide', [HeroController::class, 'deleteSlide'])->name('admin.hero.delete-slide');
+    });
 
     // Settings management (admin only)
     Route::middleware('role:admin')->group(function () {
@@ -193,11 +233,6 @@ Route::middleware('admin')->group(function () {
         Route::get('settings/{setting}/edit', [SettingController::class, 'edit'])->name('admin.settings.edit');
         Route::put('settings/{setting}', [SettingController::class, 'updateSetting'])->name('admin.settings.update-setting');
         Route::delete('settings/{setting}', [SettingController::class, 'destroy'])->name('admin.settings.destroy');
-
-        // Hero slides management
-        Route::get('hero', [HeroController::class, 'index'])->name('admin.hero.index');
-        Route::put('hero', [HeroController::class, 'update'])->name('admin.hero.update');
-        Route::post('hero/delete-slide', [HeroController::class, 'deleteSlide'])->name('admin.hero.delete-slide');
 
         // Legal pages management
         Route::get('legal/privacy', [LegalController::class, 'editPrivacy'])->name('admin.legal.privacy');

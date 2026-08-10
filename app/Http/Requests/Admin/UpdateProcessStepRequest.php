@@ -33,6 +33,7 @@ class UpdateProcessStepRequest extends FormRequest
 
             // Non-translatable fields
             'icon' => 'nullable|string|max:100',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
             'sort_order' => 'nullable|integer|min:0',
             'is_active' => 'boolean',
         ];
@@ -59,7 +60,7 @@ class UpdateProcessStepRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'is_active' => $this->has('is_active'),
+            'is_active' => $this->boolean('is_active'),
         ]);
     }
 }

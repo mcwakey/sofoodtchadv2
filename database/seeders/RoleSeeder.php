@@ -13,7 +13,8 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        Role::firstOrCreate(['name' => 'admin']);
-        Role::firstOrCreate(['name' => 'editor']);
+        foreach (config('control-room.role_defaults') as $name => $permissions) {
+            Role::updateOrCreate(['name' => $name], ['permissions' => $permissions]);
+        }
     }
 }

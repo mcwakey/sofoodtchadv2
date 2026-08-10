@@ -19,7 +19,7 @@
 @endsection
 
 @section('content')
-    <form method="POST" action="{{ route('admin.process-steps.update', $processStep) }}">
+    <form method="POST" action="{{ route('admin.process-steps.update', $processStep) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -53,6 +53,8 @@
                 {{-- Icon/Emoji --}}
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Step Icon</h2>
+                    @if($processStep->image)<img src="{{ media_url($processStep->image) }}" alt="" class="mb-3 h-24 w-36 rounded-lg object-cover">@endif
+                    <label class="mb-4 block text-sm font-medium text-gray-700">Optional supporting image<input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full rounded-lg border border-gray-300 p-2 text-sm"></label>
 
                     <div>
                         <label for="icon" class="block text-sm font-medium text-gray-700 mb-1">

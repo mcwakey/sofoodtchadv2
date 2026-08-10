@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
@@ -11,12 +13,12 @@ use Spatie\Translatable\HasTranslations;
 
 class Product extends Model
 {
-    use HasFactory, HasTranslations;
+    use Auditable, HasFactory, HasTranslations, SoftDeletes;
 
     /**
      * The attributes that are translatable.
      */
-    public array $translatable = ['name', 'description', 'short_description'];
+    public array $translatable = ['name', 'description', 'short_description', 'meta_title', 'meta_description'];
 
     protected $fillable = [
         'category_id',
@@ -32,6 +34,12 @@ class Product extends Model
         'sale_price',
         'sku',
         'stock_quantity',
+        'status',
+        'meta_title',
+        'meta_description',
+        'og_image',
+        'focal_x',
+        'focal_y',
     ];
 
     protected $casts = [
@@ -39,6 +47,8 @@ class Product extends Model
         'is_active' => 'boolean',
         'price' => 'decimal:2',
         'sale_price' => 'decimal:2',
+        'focal_x' => 'decimal:2',
+        'focal_y' => 'decimal:2',
     ];
 
     const TYPE_NATURAL = 'natural';
@@ -133,7 +143,7 @@ class Product extends Model
      */
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+        return $query->where('is_active', true)->where('status', 'published');
     }
 
     /**

@@ -1,252 +1,48 @@
 @extends('admin.layouts.app')
-
 @section('title', 'Dashboard')
 @section('page-title', 'Dashboard')
-
 @section('page-header')
-    <div class="sm:flex sm:items-center sm:justify-between">
-        <div>
-            <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
-            <p class="mt-1 text-sm text-gray-500">Welcome back, {{ $user->name }}!</p>
-        </div>
-        <div class="mt-4 sm:mt-0 flex items-center gap-3">
-            {{-- Version Badge --}}
-            <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium
-                @if(app_version('is_stable'))
-                    bg-blue-100 text-blue-800
-                @else
-                    bg-amber-100 text-amber-800
-                @endif
-            ">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
-                </svg>
-                {{ app_version('formatted') }}
-            </span>
-            {{-- Role Badge --}}
-            <span class="inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-                </svg>
-                {{ $roles->implode(', ') }}
-            </span>
-        </div>
-    </div>
+<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-green-700">SoFood Control Room</p><h1 class="mt-1 text-2xl font-bold text-gray-950">Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 18 ? 'afternoon' : 'evening') }}, {{ $user->name }}</h1><p class="mt-1 text-sm text-gray-500">Website status, publishing and enquiries in one place.</p></div><a href="{{ route('home') }}" target="_blank" class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-bold text-gray-700 hover:border-green-700 hover:text-green-700">View public website ↗</a></div>
 @endsection
-
 @section('content')
-    {{-- Stats Grid --}}
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        {{-- Products Stat --}}
-        <div class="overflow-hidden rounded-xl bg-white shadow-sm border border-gray-200">
-            <div class="p-5">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dl>
-                            <dt class="text-sm font-medium text-gray-500 truncate">Total Products</dt>
-                            <dd class="text-2xl font-semibold text-gray-900">{{ \App\Models\Product::count() }}</dd>
-                        </dl>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-gray-50 px-5 py-3">
-                <a href="{{ route('admin.products.index') }}" class="text-sm font-medium text-green-600 hover:text-green-700">
-                    View all &rarr;
-                </a>
-            </div>
-        </div>
+<div class="space-y-8">
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach([
+            ['Website', app()->environment('production') ? 'Production' : ucfirst(app()->environment()), app()->environment('production') ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'],
+            ['Latest content', $latestContentAt ? \Carbon\Carbon::parse($latestContentAt)->diffForHumans() : 'No content yet', 'bg-blue-50 text-blue-800'],
+            ['Languages', 'FR · EN · AR / RTL', 'bg-violet-50 text-violet-800'],
+            ['Sitemap', 'Live and dynamic', 'bg-emerald-50 text-emerald-800'],
+        ] as [$label,$value,$tone])
+            <article class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"><p class="text-xs font-bold uppercase tracking-wider text-gray-400">{{ $label }}</p><p class="mt-3 inline-flex rounded-lg px-3 py-2 text-sm font-bold {{ $tone }}">{{ $value }}</p></article>
+        @endforeach
+    </section>
 
-        {{-- Categories Stat --}}
-        <div class="overflow-hidden rounded-xl bg-white shadow-sm border border-gray-200">
-            <div class="p-5">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dl>
-                            <dt class="text-sm font-medium text-gray-500 truncate">Categories</dt>
-                            <dd class="text-2xl font-semibold text-gray-900">{{ \App\Models\Category::count() }}</dd>
-                        </dl>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-gray-50 px-5 py-3">
-                <a href="{{ route('admin.categories.index') }}" class="text-sm font-medium text-blue-600 hover:text-blue-700">
-                    View all &rarr;
-                </a>
-            </div>
+    <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between"><div><h2 class="text-lg font-bold text-gray-950">Quick actions</h2><p class="text-sm text-gray-500">Go straight to the content you want to change.</p></div></div>
+        <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach([
+                ['Edit homepage','admin.website.edit',['page'=>'homepage'],'homepage.manage'], ['Add product','admin.products.create',[],'products.manage'], ['Add article','admin.posts.create',[],'articles.manage'], ['Edit partners','admin.partners.index',[],'partners.manage'],
+                ['Update contact','admin.settings.index',['group'=>'contact'],'settings.manage'], ['Update location','admin.location.edit',[],'settings.manage'], ['Review enquiries','admin.messages.index',[],'enquiries.manage'], ['Translation status','admin.translations.index',[],'translations.manage'],
+            ] as [$label,$route,$parameters,$permission])
+                @if($user->hasPermission($permission) && Route::has($route))<a href="{{ route($route, $parameters) }}" class="rounded-xl border border-gray-200 px-4 py-3 text-sm font-bold text-gray-700 hover:border-green-600 hover:bg-green-50 hover:text-green-800">{{ $label }} <span class="float-right">→</span></a>@endif
+            @endforeach
         </div>
+    </section>
 
-        {{-- Partners Stat --}}
-        <div class="overflow-hidden rounded-xl bg-white shadow-sm border border-gray-200">
-            <div class="p-5">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dl>
-                            <dt class="text-sm font-medium text-gray-500 truncate">Partners</dt>
-                            <dd class="text-2xl font-semibold text-gray-900">{{ \App\Models\Partner::count() }}</dd>
-                        </dl>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-gray-50 px-5 py-3">
-                <a href="{{ route('admin.partners.index') }}" class="text-sm font-medium text-purple-600 hover:text-purple-700">
-                    View all &rarr;
-                </a>
-            </div>
-        </div>
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        @foreach([
+            ['Published products',$stats['products_published'],'admin.products.index','products.manage'], ['Draft products',$stats['products_draft'],'admin.products.index','products.manage'],
+            ['Published articles',$stats['articles_published'],'admin.posts.index','articles.manage'], ['Draft articles',$stats['articles_draft'],'admin.posts.index','articles.manage'],
+            ['Active partners',$stats['partners_active'],'admin.partners.index','partners.manage'], ['New contacts',$stats['contact_new'],'admin.messages.index','enquiries.manage'],
+            ['New B2B enquiries',$stats['distributor_new'],'admin.distributor-requests.index','enquiries.manage'], ['Pending translations','See report','admin.translations.index','translations.manage'],
+        ] as [$label,$value,$route,$permission])
+            @if($user->hasPermission($permission))<a href="{{ route($route) }}" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-green-500"><p class="text-sm text-gray-500">{{ $label }}</p><p class="mt-2 text-3xl font-bold text-gray-950">{{ $value }}</p></a>@endif
+        @endforeach
+    </section>
 
-        {{-- Distributor Requests Stat --}}
-        <div class="overflow-hidden rounded-xl bg-white shadow-sm border border-gray-200">
-            <div class="p-5">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="w-12 h-12 rounded-lg bg-orange-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dl>
-                            <dt class="text-sm font-medium text-gray-500 truncate">Pending Requests</dt>
-                            <dd class="text-2xl font-semibold text-gray-900">{{ \App\Models\DistributorRequest::where('status', 'pending')->count() }}</dd>
-                        </dl>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-gray-50 px-5 py-3">
-                <a href="{{ route('admin.distributor-requests.index') }}" class="text-sm font-medium text-orange-600 hover:text-orange-700">
-                    View all &rarr;
-                </a>
-            </div>
-        </div>
-    </div>
-
-    {{-- Quick Actions --}}
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
-        <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <a href="{{ route('admin.products.create') }}" class="flex flex-col items-center justify-center p-4 rounded-lg bg-green-50 hover:bg-green-100 transition-colors group">
-                <svg class="w-8 h-8 text-green-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                </svg>
-                <span class="text-sm font-medium text-green-700">New Product</span>
-            </a>
-            <a href="{{ route('admin.posts.create') }}" class="flex flex-col items-center justify-center p-4 rounded-lg bg-blue-50 hover:bg-blue-100 transition-colors group">
-                <svg class="w-8 h-8 text-blue-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                </svg>
-                <span class="text-sm font-medium text-blue-700">New Post</span>
-            </a>
-            <a href="{{ route('admin.partners.create') }}" class="flex flex-col items-center justify-center p-4 rounded-lg bg-purple-50 hover:bg-purple-100 transition-colors group">
-                <svg class="w-8 h-8 text-purple-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                </svg>
-                <span class="text-sm font-medium text-purple-700">Add Partner</span>
-            </a>
-            <a href="{{ route('admin.media.index') }}" class="flex flex-col items-center justify-center p-4 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors group">
-                <svg class="w-8 h-8 text-gray-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                </svg>
-                <span class="text-sm font-medium text-gray-700">Media Library</span>
-            </a>
-        </div>
-    </div>
-
-    {{-- Recent Activity --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {{-- Recent Products --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h2 class="text-lg font-semibold text-gray-900">Recent Products</h2>
-                <a href="{{ route('admin.products.index') }}" class="text-sm text-green-600 hover:text-green-700">View all</a>
-            </div>
-            <ul class="divide-y divide-gray-200">
-                @forelse(\App\Models\Product::latest()->take(5)->get() as $product)
-                    <li class="px-6 py-4 hover:bg-gray-50 transition-colors">
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden">
-                                @if($product->featured_image)
-                                    <img src="{{ $product->featured_image }}" alt="" class="w-full h-full object-cover">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center text-gray-400">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                                        </svg>
-                                    </div>
-                                @endif
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-medium text-gray-900 truncate">{{ $product->name }}</p>
-                                <p class="text-xs text-gray-500">{{ $product->category?->name ?? 'No Category' }}</p>
-                            </div>
-                            <a href="{{ route('admin.products.edit', $product) }}" class="text-gray-400 hover:text-gray-600">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </li>
-                @empty
-                    <li class="px-6 py-8 text-center text-gray-500">
-                        No products yet
-                    </li>
-                @endforelse
-            </ul>
-        </div>
-
-        {{-- Recent Distributor Requests --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                <h2 class="text-lg font-semibold text-gray-900">Recent Requests</h2>
-                <a href="{{ route('admin.distributor-requests.index') }}" class="text-sm text-green-600 hover:text-green-700">View all</a>
-            </div>
-            <ul class="divide-y divide-gray-200">
-                @forelse(\App\Models\DistributorRequest::latest()->take(5)->get() as $request)
-                    <li class="px-6 py-4 hover:bg-gray-50 transition-colors">
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-full bg-orange-100 flex-shrink-0 flex items-center justify-center text-orange-600 font-semibold">
-                                {{ substr($request->contact_name ?? 'R', 0, 1) }}
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-medium text-gray-900 truncate">{{ $request->company_name }}</p>
-                                <p class="text-xs text-gray-500">{{ $request->contact_name }} &bull; {{ $request->created_at->diffForHumans() }}</p>
-                            </div>
-                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
-                                @if($request->status === 'pending') bg-yellow-100 text-yellow-800
-                                @elseif($request->status === 'approved') bg-green-100 text-green-800
-                                @else bg-red-100 text-red-800
-                                @endif">
-                                {{ ucfirst($request->status) }}
-                            </span>
-                        </div>
-                    </li>
-                @empty
-                    <li class="px-6 py-8 text-center text-gray-500">
-                        No requests yet
-                    </li>
-                @endforelse
-            </ul>
-        </div>
-    </div>
+    <section class="grid gap-6 xl:grid-cols-2">
+        @if($user->hasPermission('activity.view'))<div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"><div class="border-b border-gray-200 px-5 py-4"><h2 class="font-bold text-gray-950">Recent activity</h2></div><div class="divide-y divide-gray-100">@forelse($recentActivity as $activity)<div class="px-5 py-4"><div class="flex items-start justify-between gap-4"><div><p class="text-sm font-semibold text-gray-800">{{ $activity->description }}</p><p class="mt-1 text-xs text-gray-500">{{ $activity->actor?->name ?? 'System' }} · {{ $activity->created_at->diffForHumans() }}</p></div><span class="rounded-full bg-gray-100 px-2 py-1 text-[11px] font-bold uppercase text-gray-500">{{ $activity->action }}</span></div></div>@empty<div class="p-8 text-center text-sm text-gray-500">Activity will appear as editors make changes.</div>@endforelse</div></div>@endif
+        @if($user->hasPermission('enquiries.manage'))<div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"><div class="flex items-center justify-between border-b border-gray-200 px-5 py-4"><h2 class="font-bold text-gray-950">Recent enquiries</h2><a href="{{ route('admin.messages.index') }}" class="text-sm font-bold text-green-700">Open inbox</a></div><div class="divide-y divide-gray-100">@forelse($recentEnquiries as $message)<a href="{{ route('admin.messages.show',$message) }}" class="block px-5 py-4 hover:bg-gray-50"><div class="flex justify-between gap-4"><div><p class="text-sm font-semibold text-gray-900">{{ $message->name }}</p><p class="mt-1 line-clamp-1 text-xs text-gray-500">{{ $message->subject }} — {{ $message->message }}</p></div><time class="shrink-0 text-xs text-gray-400">{{ $message->created_at->diffForHumans() }}</time></div></a>@empty<div class="p-8 text-center text-sm text-gray-500">No enquiries yet.</div>@endforelse</div></div>@endif
+    </section>
+</div>
 @endsection

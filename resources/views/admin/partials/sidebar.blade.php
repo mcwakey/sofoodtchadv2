@@ -19,7 +19,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                     </svg>
                 </div>
-                <span class="text-white font-bold text-lg">Sofoodtchad</span>
+                <span class="text-white font-bold leading-tight">SoFood <small class="block text-[10px] font-medium uppercase tracking-widest text-gray-400">Control Room</small></span>
             </a>
             <button @click="sidebarOpen = false" class="text-gray-400 hover:text-white transition-colors">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -64,7 +64,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                     </svg>
                 </div>
-                <span class="text-white font-bold text-lg">Sofoodtchad</span>
+                <span class="text-white font-bold leading-tight">SoFood <small class="block text-[10px] font-medium uppercase tracking-widest text-gray-400">Control Room</small></span>
             </a>
         </div>
 

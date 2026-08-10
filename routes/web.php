@@ -10,6 +10,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PartnersController;
 use App\Http\Controllers\ProductsController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\PreviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -28,6 +29,8 @@ Route::get('/export-distribution', [ExportController::class, 'index'])->name('ex
 Route::get('/privacy-policy', [LegalController::class, 'privacy'])->name('legal.privacy');
 Route::get('/terms-of-service', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/preview/website/{page}', [PreviewController::class, 'website'])->middleware('signed')->name('preview.website');
+Route::get('/preview/article/{post}', [PreviewController::class, 'post'])->middleware('signed')->name('preview.post');
 
 Route::permanentRedirect('/process', '/about#processus')->name('process.index');
 Route::permanentRedirect('/savoir-faire', '/about#savoir-faire');

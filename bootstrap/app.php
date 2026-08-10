@@ -20,11 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'permission' => \App\Http\Middleware\PermissionMiddleware::class,
             'locale' => \App\Http\Middleware\SetLocale::class,
         ]);
 
         // Apply locale middleware to web routes
         $middleware->web(append: [
+            \App\Http\Middleware\ApplyManagedRedirects::class,
             \App\Http\Middleware\CanonicalHost::class,
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\SecurityHeaders::class,

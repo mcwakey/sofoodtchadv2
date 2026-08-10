@@ -19,7 +19,7 @@
 @endsection
 
 @section('content')
-    <form method="POST" action="{{ route('admin.process-steps.store') }}">
+    <form method="POST" action="{{ route('admin.process-steps.store') }}" enctype="multipart/form-data">
         @csrf
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -52,6 +52,7 @@
                 {{-- Icon/Emoji --}}
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Step Icon</h2>
+                    <label class="mb-4 block text-sm font-medium text-gray-700">Optional supporting image<input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full rounded-lg border border-gray-300 p-2 text-sm"></label>
 
                     <div>
                         <label for="icon" class="block text-sm font-medium text-gray-700 mb-1">

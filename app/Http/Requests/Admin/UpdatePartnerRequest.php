@@ -32,12 +32,14 @@ class UpdatePartnerRequest extends FormRequest
             'description.ar' => 'nullable|string',
 
             // Non-translatable fields
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:2048',
+            'logo' => 'nullable|file|mimes:jpeg,png,jpg,webp,svg|max:4096',
             'website' => 'nullable|url|max:255',
             'type' => 'required|string|in:partner,distributor,supplier',
             'sort_order' => 'nullable|integer|min:0',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
+            'status' => 'required|in:draft,published,archived',
+            'logo_source_note' => 'nullable|string|max:1000',
         ];
     }
 
@@ -62,8 +64,9 @@ class UpdatePartnerRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'is_featured' => $this->has('is_featured'),
-            'is_active' => $this->has('is_active'),
+            'is_featured' => $this->boolean('is_featured'),
+            'is_active' => $this->boolean('is_active'),
+            'status' => $this->input('status', $this->route('partner')->status ?? 'draft'),
         ]);
     }
 }

@@ -52,8 +52,16 @@ class UpdatePostRequest extends FormRequest
             'slug' => 'required|string|unique:posts,slug,' . $postId,
             'featured_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'type' => 'required|string|in:blog,news',
-            'status' => 'required|string|in:draft,published,archived',
+            'status' => 'required|string|in:draft,published,scheduled,archived',
             'published_at' => 'nullable|date',
+            'is_featured' => 'boolean',
+            'og_title' => 'nullable|array',
+            'og_title.*' => 'nullable|string|max:70',
+            'og_description' => 'nullable|array',
+            'og_description.*' => 'nullable|string|max:200',
+            'og_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'focal_x' => 'nullable|numeric|min:0|max:100',
+            'focal_y' => 'nullable|numeric|min:0|max:100',
         ];
     }
 

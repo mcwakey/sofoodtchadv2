@@ -119,6 +119,10 @@
                                     @change="handleImageUpload($event, index)"
                                 >
                             </label>
+                            <div class="mt-4 grid grid-cols-2 gap-3">
+                                <label class="text-xs font-semibold text-gray-600">Focus X (%)<input type="number" min="0" max="100" step="1" :name="`slides[${index}][focal_x]`" x-model="slide.focal_x" class="mt-1 block w-full rounded-lg border-gray-300 text-sm"></label>
+                                <label class="text-xs font-semibold text-gray-600">Focus Y (%)<input type="number" min="0" max="100" step="1" :name="`slides[${index}][focal_y]`" x-model="slide.focal_y" class="mt-1 block w-full rounded-lg border-gray-300 text-sm"></label>
+                            </div>
                         </div>
 
                         {{-- Content Fields --}}
@@ -311,6 +315,8 @@ function heroManager() {
             cta_text: slide.cta_text || { fr: '', en: '', ar: '' },
             cta_url: slide.cta_url || '',
             is_active: slide.is_active !== false,
+            focal_x: slide.focal_x ?? 50,
+            focal_y: slide.focal_y ?? 50,
         })),
 
         addSlide() {
@@ -322,6 +328,8 @@ function heroManager() {
                 cta_text: { fr: '', en: '', ar: '' },
                 cta_url: '',
                 is_active: true,
+                focal_x: 50,
+                focal_y: 50,
             });
         },
 
