@@ -7,6 +7,7 @@ use App\Mail\DistributorRequestReceived;
 use App\Models\ContactMessage;
 use App\Models\DistributorRequest;
 use App\Models\Post;
+use App\Models\Product;
 use Database\Seeders\ProductionContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
@@ -38,6 +39,25 @@ class ProductionSiteTest extends TestCase
         $this->get('/?lang=en')->assertOk()->assertSee('lang="en"', false)->assertSee('The taste of nature');
         $this->get('/?lang=ar')->assertOk()->assertSee('lang="ar" dir="rtl"', false)->assertSee('طعم الطبيعة');
         $this->get('/products?lang=fr')->assertSee('hreflang="en"', false)->assertSee('hreflang="ar"', false);
+    }
+
+    public function test_language_links_stay_on_the_current_page_and_home_has_no_product_cutoff(): void
+    {
+        $this->get('/products?type=natural&lang=fr')
+            ->assertOk()
+            ->assertSee('href="/products?type=natural&amp;lang=en"', false);
+
+        Product::create([
+            'name' => ['fr' => 'Quatrième produit', 'en' => 'Fourth product', 'ar' => 'المنتج الرابع'],
+            'slug' => 'quatrieme-produit',
+            'type' => Product::TYPE_NATURAL,
+            'is_active' => true,
+            'sort_order' => 4,
+        ]);
+
+        $response = $this->get('/?lang=fr')->assertOk()->assertSee('Quatrième produit');
+
+        $this->assertSame(4, substr_count($response->getContent(), 'sf-product-card sf-product-card--'));
     }
 
     public function test_contact_submission_is_stored_and_notified(): void

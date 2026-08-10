@@ -7,6 +7,17 @@
     <meta name="theme-color" content="#294E2D">
     <title><?php echo $__env->yieldContent('title', __('site.brand.name')); ?></title>
     <meta name="description" content="<?php echo $__env->yieldContent('meta_description', __('site.brand.description')); ?>">
+    <script type="text/javascript">
+        (() => {
+            try {
+                const savedTheme = localStorage.getItem('sf-theme');
+                const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                const theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : preferredTheme;
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.style.colorScheme = theme;
+            } catch (_) {}
+        })();
+    </script>
     <link rel="canonical" href="<?php echo $__env->yieldContent('canonical', canonical_url()); ?>">
     <?php $__currentLoopData = ['fr', 'en', 'ar']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $alternateLocale): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <link rel="alternate" hreflang="<?php echo e($alternateLocale); ?>" href="<?php echo e(localized_url($alternateLocale)); ?>">

@@ -21,26 +21,27 @@
         </nav>
         <div class="sf-header__actions">
             <div class="sf-langswitch" aria-label="<?php echo e(__('site.nav.language')); ?>">
-                <?php $__currentLoopData = ['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $locale => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><a class="sf-langswitch__btn sf-language-link" href="<?php echo e(localized_url($locale)); ?>" lang="<?php echo e($locale); ?>" <?php if(app()->getLocale() === $locale): ?> aria-current="true" <?php endif; ?>><?php echo e($label); ?></a><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                <?php $__currentLoopData = ['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $locale => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><a class="sf-langswitch__btn sf-language-link" href="<?php echo e(localized_url($locale, false)); ?>" lang="<?php echo e($locale); ?>" hreflang="<?php echo e($locale); ?>" <?php if(app()->getLocale() === $locale): ?> aria-current="page" <?php endif; ?>><?php echo e($label); ?></a><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
             </div>
-            <?php if (isset($component)) { $__componentOriginald0f1fd2689e4bb7060122a5b91fe8561 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.button','data' => ['href' => ''.e(route('partners.become-distributor')).'','size' => 'sm']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('button'); ?>
+            <?php if (isset($component)) { $__componentOriginal785aa89cb5e4b7a0bdd2387b4230b4ed = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal785aa89cb5e4b7a0bdd2387b4230b4ed = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.theme-switcher','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('theme-switcher'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['href' => ''.e(route('partners.become-distributor')).'','size' => 'sm']); ?><?php echo e(__('site.common.become_distributor')); ?> <?php echo $__env->renderComponent(); ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561)): ?>
-<?php $attributes = $__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561; ?>
-<?php unset($__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561); ?>
+<?php if (isset($__attributesOriginal785aa89cb5e4b7a0bdd2387b4230b4ed)): ?>
+<?php $attributes = $__attributesOriginal785aa89cb5e4b7a0bdd2387b4230b4ed; ?>
+<?php unset($__attributesOriginal785aa89cb5e4b7a0bdd2387b4230b4ed); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginald0f1fd2689e4bb7060122a5b91fe8561)): ?>
-<?php $component = $__componentOriginald0f1fd2689e4bb7060122a5b91fe8561; ?>
-<?php unset($__componentOriginald0f1fd2689e4bb7060122a5b91fe8561); ?>
+<?php if (isset($__componentOriginal785aa89cb5e4b7a0bdd2387b4230b4ed)): ?>
+<?php $component = $__componentOriginal785aa89cb5e4b7a0bdd2387b4230b4ed; ?>
+<?php unset($__componentOriginal785aa89cb5e4b7a0bdd2387b4230b4ed); ?>
 <?php endif; ?>
             <button x-ref="menuButton" class="sf-iconbtn sf-iconbtn--md sf-header__burger" type="button" @click="openDrawer" aria-label="<?php echo e(__('site.nav.menu')); ?>" :aria-expanded="drawerOpen.toString()"><i data-lucide="menu"></i></button>
         </div>
@@ -61,25 +62,29 @@
             <a class="sf-drawer__link" href="<?php echo e(route('blog.index')); ?>"><?php echo e(__('site.nav.blog')); ?> <i data-lucide="chevron-right" class="sf-icon-directional"></i></a>
             <a class="sf-drawer__link" href="<?php echo e(route('contact.index')); ?>"><?php echo e(__('site.nav.contact')); ?> <i data-lucide="chevron-right" class="sf-icon-directional"></i></a>
         </nav>
-        <div class="sf-drawer__foot"><div class="sf-langswitch"><?php $__currentLoopData = ['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $locale => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><a class="sf-langswitch__btn sf-language-link" href="<?php echo e(localized_url($locale)); ?>" lang="<?php echo e($locale); ?>" <?php if(app()->getLocale() === $locale): ?> aria-current="true" <?php endif; ?>><?php echo e($label); ?></a><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></div><?php if (isset($component)) { $__componentOriginald0f1fd2689e4bb7060122a5b91fe8561 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.button','data' => ['href' => ''.e(route('partners.become-distributor')).'']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('button'); ?>
+        <div class="sf-drawer__foot">
+            <div class="sf-langswitch" aria-label="<?php echo e(__('site.nav.language')); ?>"><?php $__currentLoopData = ['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $locale => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><a class="sf-langswitch__btn sf-language-link" href="<?php echo e(localized_url($locale, false)); ?>" lang="<?php echo e($locale); ?>" hreflang="<?php echo e($locale); ?>" <?php if(app()->getLocale() === $locale): ?> aria-current="page" <?php endif; ?>><?php echo e($label); ?></a><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></div>
+            <?php if (isset($component)) { $__componentOriginal785aa89cb5e4b7a0bdd2387b4230b4ed = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal785aa89cb5e4b7a0bdd2387b4230b4ed = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.theme-switcher','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('theme-switcher'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['href' => ''.e(route('partners.become-distributor')).'']); ?><?php echo e(__('site.common.become_distributor')); ?> <?php echo $__env->renderComponent(); ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561)): ?>
-<?php $attributes = $__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561; ?>
-<?php unset($__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561); ?>
+<?php if (isset($__attributesOriginal785aa89cb5e4b7a0bdd2387b4230b4ed)): ?>
+<?php $attributes = $__attributesOriginal785aa89cb5e4b7a0bdd2387b4230b4ed; ?>
+<?php unset($__attributesOriginal785aa89cb5e4b7a0bdd2387b4230b4ed); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginald0f1fd2689e4bb7060122a5b91fe8561)): ?>
-<?php $component = $__componentOriginald0f1fd2689e4bb7060122a5b91fe8561; ?>
-<?php unset($__componentOriginald0f1fd2689e4bb7060122a5b91fe8561); ?>
-<?php endif; ?></div>
+<?php if (isset($__componentOriginal785aa89cb5e4b7a0bdd2387b4230b4ed)): ?>
+<?php $component = $__componentOriginal785aa89cb5e4b7a0bdd2387b4230b4ed; ?>
+<?php unset($__componentOriginal785aa89cb5e4b7a0bdd2387b4230b4ed); ?>
+<?php endif; ?>
+        </div>
     </aside>
 </header>
 <?php /**PATH C:\dev\projects\web\sofoodv2\sofood\resources\views/components/header.blade.php ENDPATH**/ ?>

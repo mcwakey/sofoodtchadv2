@@ -2,14 +2,20 @@
 <?php $__env->startSection('meta_description', __('site.home.intro')); ?>
 
 <?php $__env->startSection('content'); ?>
-<section class="sf-hero">
-    <picture class="sf-hero__media"><source media="(max-width: 767px)" srcset="<?php echo e(optimized_photo('hero-08.jpg', 768)); ?>"><img src="<?php echo e(optimized_photo('hero-08.jpg', 1800)); ?>" alt="" width="1800" height="1200" fetchpriority="high"></picture>
-    <div class="sf-hero__scrim"></div>
-    <div class="sf-container"><div class="sf-hero__content sf-stack">
-        <p class="sf-eyebrow sf-eyebrow--inverse">SoFood SoGood</p>
-        <h1 class="sf-hero__title"><?php echo e(__('site.home.title')); ?></h1>
-        <p class="sf-hero__intro"><?php echo e(__('site.home.intro')); ?></p>
-        <div class="sf-cluster"><?php if (isset($component)) { $__componentOriginald0f1fd2689e4bb7060122a5b91fe8561 = $component; } ?>
+<?php
+    $heroSlides = [
+        ['file' => 'hero-08.jpg', 'alt' => __('ui.carousel.slides.0')],
+        ['file' => 'hero-06.jpg', 'alt' => __('ui.carousel.slides.1')],
+        ['file' => 'hero-10.jpg', 'alt' => __('ui.carousel.slides.2')],
+    ];
+?>
+<section class="sf-home-hero" x-data="homeCarousel(<?php echo e(count($heroSlides)); ?>)" @mouseenter="pause" @mouseleave="play" @focusin="pause" @focusout="play" aria-label="<?php echo e(__('ui.carousel.label')); ?>" aria-roledescription="carousel">
+    <div class="sf-container sf-home-hero__inner">
+        <div class="sf-home-hero__content sf-stack">
+            <p class="sf-eyebrow">SoFood SoGood</p>
+            <h1 class="sf-hero__title"><?php echo e(__('site.home.title')); ?></h1>
+            <p class="sf-hero__intro"><?php echo e(__('site.home.intro')); ?></p>
+            <div class="sf-cluster"><?php if (isset($component)) { $__componentOriginald0f1fd2689e4bb7060122a5b91fe8561 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.button','data' => ['href' => ''.e(route('products.index')).'','variant' => 'accent','size' => 'lg']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('button'); ?>
@@ -29,14 +35,14 @@
 <?php unset($__componentOriginald0f1fd2689e4bb7060122a5b91fe8561); ?>
 <?php endif; ?><?php if (isset($component)) { $__componentOriginald0f1fd2689e4bb7060122a5b91fe8561 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.button','data' => ['href' => ''.e(route('about')).'#savoir-faire','variant' => 'inverse','size' => 'lg']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.button','data' => ['href' => ''.e(route('about')).'#savoir-faire','variant' => 'outline','size' => 'lg']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('button'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes(['href' => ''.e(route('about')).'#savoir-faire','variant' => 'inverse','size' => 'lg']); ?><?php echo e(__('site.nav.craft')); ?> <?php echo $__env->renderComponent(); ?>
+<?php $component->withAttributes(['href' => ''.e(route('about')).'#savoir-faire','variant' => 'outline','size' => 'lg']); ?><?php echo e(__('site.nav.craft')); ?> <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561)): ?>
 <?php $attributes = $__attributesOriginald0f1fd2689e4bb7060122a5b91fe8561; ?>
@@ -46,7 +52,30 @@
 <?php $component = $__componentOriginald0f1fd2689e4bb7060122a5b91fe8561; ?>
 <?php unset($__componentOriginald0f1fd2689e4bb7060122a5b91fe8561); ?>
 <?php endif; ?></div>
-    </div></div>
+        </div>
+        <div class="sf-home-carousel">
+            <div class="sf-home-carousel__viewport" aria-live="off">
+                <?php $__currentLoopData = $heroSlides; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $slide): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <figure class="sf-home-carousel__slide" x-show="active === <?php echo e($loop->index); ?>" x-transition.opacity.duration.700ms :aria-hidden="(active !== <?php echo e($loop->index); ?>).toString()" <?php if(!$loop->first): ?> x-cloak <?php endif; ?>>
+                        <picture>
+                            <source media="(max-width: 767px)" srcset="<?php echo e(optimized_photo($slide['file'], 768)); ?>">
+                            <img src="<?php echo e(optimized_photo($slide['file'], 1800)); ?>" alt="<?php echo e($slide['alt']); ?>" width="1800" height="1013" <?php if($loop->first): ?> fetchpriority="high" <?php else: ?> loading="lazy" <?php endif; ?>>
+                        </picture>
+                    </figure>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+            </div>
+            <div class="sf-home-carousel__controls">
+                <button class="sf-iconbtn sf-iconbtn--sm sf-iconbtn--bordered sf-iconbtn--round" type="button" @click="previous" aria-label="<?php echo e(__('ui.carousel.previous')); ?>"><i data-lucide="chevron-left" class="sf-icon-directional"></i></button>
+                <div class="sf-home-carousel__dots">
+                    <?php $__currentLoopData = $heroSlides; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $slide): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <button class="sf-home-carousel__dot" type="button" @click="goTo(<?php echo e($loop->index); ?>)" :aria-current="active === <?php echo e($loop->index); ?> ? 'true' : 'false'" aria-label="<?php echo e(__('ui.carousel.go_to', ['number' => $loop->iteration])); ?>"></button>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </div>
+                <span class="sf-visually-hidden" aria-live="polite" x-text="statusText('<?php echo e(__('ui.carousel.status', ['current' => '__CURRENT__', 'total' => count($heroSlides)])); ?>')"></span>
+                <button class="sf-iconbtn sf-iconbtn--sm sf-iconbtn--bordered sf-iconbtn--round" type="button" @click="next" aria-label="<?php echo e(__('ui.carousel.next')); ?>"><i data-lucide="chevron-right" class="sf-icon-directional"></i></button>
+            </div>
+        </div>
+    </div>
 </section>
 
 <section class="sf-section sf-section--md"><div class="sf-container sf-split sf-home-about">
@@ -117,7 +146,7 @@
 <?php $component = $__componentOriginal755230460fd16c04121658d92fbf99f7; ?>
 <?php unset($__componentOriginal755230460fd16c04121658d92fbf99f7); ?>
 <?php endif; ?>
-    <div class="sf-grid sf-grid--3"><?php $__currentLoopData = $products->take(3); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if (isset($component)) { $__componentOriginal3fd2897c1d6a149cdb97b41db9ff827a = $component; } ?>
+    <div class="sf-grid sf-home-products-grid"><?php $__currentLoopData = $products; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if (isset($component)) { $__componentOriginal3fd2897c1d6a149cdb97b41db9ff827a = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal3fd2897c1d6a149cdb97b41db9ff827a = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.product-card','data' => ['product' => $product]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('product-card'); ?>

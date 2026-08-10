@@ -64,11 +64,16 @@ if (! function_exists('optimized_photo')) {
 }
 
 if (! function_exists('localized_url')) {
-    function localized_url(string $locale): string
+    function localized_url(string $locale, bool $absolute = true): string
     {
         $query = request()->query();
         $query['lang'] = $locale;
         $path = '/'.ltrim(request()->path(), '/');
+        $localizedPath = ($path === '/' ? '/' : $path).'?'.http_build_query($query);
+
+        if (! $absolute) {
+            return $localizedPath;
+        }
 
         $base = rtrim(config('app.canonical_url', config('app.url')), '/');
 

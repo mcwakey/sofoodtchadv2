@@ -4,15 +4,44 @@
 @section('meta_description', __('site.home.intro'))
 
 @section('content')
-<section class="sf-hero">
-    <picture class="sf-hero__media"><source media="(max-width: 767px)" srcset="{{ optimized_photo('hero-08.jpg', 768) }}"><img src="{{ optimized_photo('hero-08.jpg', 1800) }}" alt="" width="1800" height="1200" fetchpriority="high"></picture>
-    <div class="sf-hero__scrim"></div>
-    <div class="sf-container"><div class="sf-hero__content sf-stack">
-        <p class="sf-eyebrow sf-eyebrow--inverse">SoFood SoGood</p>
-        <h1 class="sf-hero__title">{{ __('site.home.title') }}</h1>
-        <p class="sf-hero__intro">{{ __('site.home.intro') }}</p>
-        <div class="sf-cluster"><x-button href="{{ route('products.index') }}" variant="accent" size="lg">{{ __('site.common.discover') }} {{ mb_strtolower(__('site.nav.products')) }}</x-button><x-button href="{{ route('about') }}#savoir-faire" variant="inverse" size="lg">{{ __('site.nav.craft') }}</x-button></div>
-    </div></div>
+@php
+    $heroSlides = [
+        ['file' => 'hero-08.jpg', 'alt' => __('ui.carousel.slides.0')],
+        ['file' => 'hero-06.jpg', 'alt' => __('ui.carousel.slides.1')],
+        ['file' => 'hero-10.jpg', 'alt' => __('ui.carousel.slides.2')],
+    ];
+@endphp
+<section class="sf-home-hero" x-data="homeCarousel({{ count($heroSlides) }})" @mouseenter="pause" @mouseleave="play" @focusin="pause" @focusout="play" aria-label="{{ __('ui.carousel.label') }}" aria-roledescription="carousel">
+    <div class="sf-container sf-home-hero__inner">
+        <div class="sf-home-hero__content sf-stack">
+            <p class="sf-eyebrow">SoFood SoGood</p>
+            <h1 class="sf-hero__title">{{ __('site.home.title') }}</h1>
+            <p class="sf-hero__intro">{{ __('site.home.intro') }}</p>
+            <div class="sf-cluster"><x-button href="{{ route('products.index') }}" variant="accent" size="lg">{{ __('site.common.discover') }} {{ mb_strtolower(__('site.nav.products')) }}</x-button><x-button href="{{ route('about') }}#savoir-faire" variant="outline" size="lg">{{ __('site.nav.craft') }}</x-button></div>
+        </div>
+        <div class="sf-home-carousel">
+            <div class="sf-home-carousel__viewport" aria-live="off">
+                @foreach($heroSlides as $slide)
+                    <figure class="sf-home-carousel__slide" x-show="active === {{ $loop->index }}" x-transition.opacity.duration.700ms :aria-hidden="(active !== {{ $loop->index }}).toString()" @if(!$loop->first) x-cloak @endif>
+                        <picture>
+                            <source media="(max-width: 767px)" srcset="{{ optimized_photo($slide['file'], 768) }}">
+                            <img src="{{ optimized_photo($slide['file'], 1800) }}" alt="{{ $slide['alt'] }}" width="1800" height="1013" @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
+                        </picture>
+                    </figure>
+                @endforeach
+            </div>
+            <div class="sf-home-carousel__controls">
+                <button class="sf-iconbtn sf-iconbtn--sm sf-iconbtn--bordered sf-iconbtn--round" type="button" @click="previous" aria-label="{{ __('ui.carousel.previous') }}"><i data-lucide="chevron-left" class="sf-icon-directional"></i></button>
+                <div class="sf-home-carousel__dots">
+                    @foreach($heroSlides as $slide)
+                        <button class="sf-home-carousel__dot" type="button" @click="goTo({{ $loop->index }})" :aria-current="active === {{ $loop->index }} ? 'true' : 'false'" aria-label="{{ __('ui.carousel.go_to', ['number' => $loop->iteration]) }}"></button>
+                    @endforeach
+                </div>
+                <span class="sf-visually-hidden" aria-live="polite" x-text="statusText('{{ __('ui.carousel.status', ['current' => '__CURRENT__', 'total' => count($heroSlides)]) }}')"></span>
+                <button class="sf-iconbtn sf-iconbtn--sm sf-iconbtn--bordered sf-iconbtn--round" type="button" @click="next" aria-label="{{ __('ui.carousel.next') }}"><i data-lucide="chevron-right" class="sf-icon-directional"></i></button>
+            </div>
+        </div>
+    </div>
 </section>
 
 <section class="sf-section sf-section--md"><div class="sf-container sf-split sf-home-about">
@@ -27,7 +56,7 @@
 @if($products->isNotEmpty())
 <section class="sf-section sf-section--soft"><div class="sf-container sf-stack sf-stack--lg">
     <x-section-heading :eyebrow="__('fidelity.home.products_eyebrow')" :title="__('fidelity.home.products_title')" :intro="__('fidelity.home.products_intro')" swoosh />
-    <div class="sf-grid sf-grid--3">@foreach($products->take(3) as $product)<x-product-card :product="$product" />@endforeach</div>
+    <div class="sf-grid sf-home-products-grid">@foreach($products as $product)<x-product-card :product="$product" />@endforeach</div>
     <div class="sf-cluster sf-cluster--center"><x-button href="{{ route('products.index') }}" variant="outline">{{ __('site.common.view_all') }} {{ mb_strtolower(__('site.nav.products')) }}</x-button></div>
 </div></section>
 @endif

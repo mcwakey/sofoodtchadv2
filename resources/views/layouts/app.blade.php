@@ -7,6 +7,17 @@
     <meta name="theme-color" content="#294E2D">
     <title>@yield('title', __('site.brand.name'))</title>
     <meta name="description" content="@yield('meta_description', __('site.brand.description'))">
+    <script type="text/javascript">
+        (() => {
+            try {
+                const savedTheme = localStorage.getItem('sf-theme');
+                const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                const theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : preferredTheme;
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.style.colorScheme = theme;
+            } catch (_) {}
+        })();
+    </script>
     <link rel="canonical" href="@yield('canonical', canonical_url())">
     @foreach(['fr', 'en', 'ar'] as $alternateLocale)
         <link rel="alternate" hreflang="{{ $alternateLocale }}" href="{{ localized_url($alternateLocale) }}">

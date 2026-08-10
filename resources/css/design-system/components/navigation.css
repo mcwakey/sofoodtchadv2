@@ -9,6 +9,7 @@
 .sf-header__link[aria-current="page"] { color: var(--text-brand); }
 .sf-header__link[aria-current="page"]::after { content: ""; position: absolute; inset-inline: var(--space-3); bottom: -2px; height: 2px; background: var(--sf-gold-500); border-radius: 2px; }
 .sf-header__actions { display: flex; align-items: center; gap: var(--space-2); }
+.sf-header__burger { display: none; }
 
 /* Compact single-level dropdown for hub items (À propos). Hover, click and
    keyboard focus all open it; Escape and outside-click close it. */
@@ -41,7 +42,7 @@
 .sf-header--inverse .sf-header__link { color: var(--sf-neutral-300); }
 .sf-header--inverse .sf-header__link:hover { color: #fff; background: rgba(255,255,255,0.1); }
 .sf-header--inverse .sf-header__link[aria-current="page"] { color: #fff; }
-@media (max-width: 1023px) { .sf-header__inner { height: 64px; padding-inline: var(--gutter-mobile); } .sf-header__nav { display: none; } }
+@media (max-width: 1023px) { .sf-header__inner { height: 64px; padding-inline: var(--gutter-mobile); } .sf-header__nav { display: none; } .sf-header__burger { display: inline-flex; } }
 /* Small screens: language switcher and CTA live in the drawer, so the header bar
    keeps only logo + burger and never overflows the viewport. */
 @media (max-width: 767px) { .sf-header__actions > *:not(.sf-header__burger) { display: none; } }
@@ -96,4 +97,7 @@
 .sf-langswitch { display: inline-flex; align-self: center; background: var(--background-secondary); border-radius: var(--radius-pill); padding: 3px; gap: 2px; }
 .sf-langswitch__btn { border: none; background: none; border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); font-size: var(--text-label-s-size); font-weight: var(--weight-semibold); color: var(--text-secondary); cursor: pointer; min-height: 32px; }
 .sf-langswitch__btn:hover { color: var(--text-primary); }
-.sf-langswitch__btn[aria-pressed="true"] { background: var(--surface-default); color: var(--text-brand); box-shadow: var(--elevation-1); }
+.sf-langswitch__btn[aria-pressed="true"],
+.sf-langswitch__btn[aria-current="page"] { background: var(--surface-default); color: var(--text-brand); box-shadow: var(--elevation-1); }
+.sf-themeswitch__btn { width: 34px; padding-inline: 0; display: inline-flex; align-items: center; justify-content: center; }
+.sf-themeswitch__btn svg { width: 17px; height: 17px; }

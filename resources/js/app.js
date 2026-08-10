@@ -32,6 +32,8 @@ import {
     Search,
     ShieldCheck,
     Sparkles,
+    Sun,
+    Moon,
     TrendingUp,
     Truck,
     X,
@@ -54,6 +56,61 @@ Alpine.data('siteHeader', () => ({
     },
     closeAbout() {
         this.aboutOpen = false;
+    },
+}));
+
+Alpine.data('themeSwitcher', () => ({
+    theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+    setTheme(theme) {
+        this.theme = theme;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        localStorage.setItem('sf-theme', theme);
+
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.content = theme === 'dark' ? '#152a18' : '#294e2d';
+    },
+}));
+
+Alpine.data('homeCarousel', (count) => ({
+    active: 0,
+    timer: null,
+    reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    init() {
+        if (!this.reducedMotion) this.play();
+    },
+    destroy() {
+        this.pause();
+    },
+    play() {
+        if (this.reducedMotion || this.timer || count < 2) return;
+        this.timer = window.setInterval(() => this.advance(1, false), 6500);
+    },
+    pause() {
+        if (!this.timer) return;
+        window.clearInterval(this.timer);
+        this.timer = null;
+    },
+    advance(direction, restart = true) {
+        this.active = (this.active + direction + count) % count;
+        if (restart) {
+            this.pause();
+            this.play();
+        }
+    },
+    next() {
+        this.advance(1);
+    },
+    previous() {
+        this.advance(-1);
+    },
+    goTo(index) {
+        this.active = index;
+        this.pause();
+        this.play();
+    },
+    statusText(template) {
+        return template.replace('__CURRENT__', String(this.active + 1));
     },
 }));
 
@@ -115,6 +172,8 @@ const iconSet = {
     Search,
     ShieldCheck,
     Sparkles,
+    Sun,
+    Moon,
     TrendingUp,
     Truck,
     X,

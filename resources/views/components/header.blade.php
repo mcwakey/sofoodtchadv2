@@ -21,9 +21,9 @@
         </nav>
         <div class="sf-header__actions">
             <div class="sf-langswitch" aria-label="{{ __('site.nav.language') }}">
-                @foreach(['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية'] as $locale => $label)<a class="sf-langswitch__btn sf-language-link" href="{{ localized_url($locale) }}" lang="{{ $locale }}" @if(app()->getLocale() === $locale) aria-current="true" @endif>{{ $label }}</a>@endforeach
+                @foreach(['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية'] as $locale => $label)<a class="sf-langswitch__btn sf-language-link" href="{{ localized_url($locale, false) }}" lang="{{ $locale }}" hreflang="{{ $locale }}" @if(app()->getLocale() === $locale) aria-current="page" @endif>{{ $label }}</a>@endforeach
             </div>
-            <x-button href="{{ route('partners.become-distributor') }}" size="sm">{{ __('site.common.become_distributor') }}</x-button>
+            <x-theme-switcher />
             <button x-ref="menuButton" class="sf-iconbtn sf-iconbtn--md sf-header__burger" type="button" @click="openDrawer" aria-label="{{ __('site.nav.menu') }}" :aria-expanded="drawerOpen.toString()"><i data-lucide="menu"></i></button>
         </div>
     </div>
@@ -43,6 +43,9 @@
             <a class="sf-drawer__link" href="{{ route('blog.index') }}">{{ __('site.nav.blog') }} <i data-lucide="chevron-right" class="sf-icon-directional"></i></a>
             <a class="sf-drawer__link" href="{{ route('contact.index') }}">{{ __('site.nav.contact') }} <i data-lucide="chevron-right" class="sf-icon-directional"></i></a>
         </nav>
-        <div class="sf-drawer__foot"><div class="sf-langswitch">@foreach(['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية'] as $locale => $label)<a class="sf-langswitch__btn sf-language-link" href="{{ localized_url($locale) }}" lang="{{ $locale }}" @if(app()->getLocale() === $locale) aria-current="true" @endif>{{ $label }}</a>@endforeach</div><x-button href="{{ route('partners.become-distributor') }}">{{ __('site.common.become_distributor') }}</x-button></div>
+        <div class="sf-drawer__foot">
+            <div class="sf-langswitch" aria-label="{{ __('site.nav.language') }}">@foreach(['fr' => 'FR', 'en' => 'EN', 'ar' => 'العربية'] as $locale => $label)<a class="sf-langswitch__btn sf-language-link" href="{{ localized_url($locale, false) }}" lang="{{ $locale }}" hreflang="{{ $locale }}" @if(app()->getLocale() === $locale) aria-current="page" @endif>{{ $label }}</a>@endforeach</div>
+            <x-theme-switcher />
+        </div>
     </aside>
 </header>

@@ -13,7 +13,7 @@ class HomeController extends Controller
     public function index(): View
     {
         return view('home', [
-            'products' => Product::with(['images', 'sizes'])->active()->ordered()->limit(6)->get(),
+            'products' => Product::with(['images', 'sizes'])->active()->ordered()->get(),
             'processSteps' => ProcessStep::active()->ordered()->limit(4)->get(),
             'partners' => Partner::active()->ordered()->limit(4)->get(),
             'posts' => Post::with('author')->published()->latest('published_at')->limit(3)->get(),

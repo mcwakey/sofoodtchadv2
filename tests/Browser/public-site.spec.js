@@ -11,6 +11,42 @@ test('home navigation and approved content render', async ({ page }) => {
     await expect(page.locator('body')).not.toContainText('Carrefour N’Djamena');
 });
 
+test('language switch stays on the current page', async ({ page }) => {
+    await page.goto('/products?lang=fr');
+    const headerLink = page.locator('.sf-header__actions .sf-language-link[lang="en"]');
+    if (await headerLink.isVisible()) {
+        await headerLink.click();
+    } else {
+        await page.getByRole('button', { name: /Ouvrir le menu/ }).click();
+        await page.locator('.sf-drawer .sf-language-link[lang="en"]').click();
+    }
+    await expect(page).toHaveURL(/\/products\?lang=en$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('home hero is an unobscured, working slideshow', async ({ page }) => {
+    await page.goto('/?lang=fr');
+    await expect(page.locator('.sf-home-carousel__slide')).toHaveCount(3);
+    await expect(page.locator('.sf-hero__scrim')).toHaveCount(0);
+    await expect(page.locator('.sf-home-carousel__slide').nth(0)).toBeVisible();
+    await page.getByRole('button', { name: 'Image suivante' }).click();
+    await expect(page.locator('.sf-home-carousel__slide').nth(1)).toBeVisible();
+});
+
+test('desktop header has theme controls but no distributor CTA or burger', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-1440');
+    await page.goto('/?lang=fr');
+
+    await expect(page.locator('.sf-header__actions .sf-themeswitch')).toBeVisible();
+    await expect(page.locator('.sf-header__actions .sf-btn')).toHaveCount(0);
+    await expect(page.locator('.sf-header__burger')).toBeHidden();
+
+    await page.getByRole('button', { name: 'Mode sombre' }).first().click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
 test('exported design tokens and typography are active', async ({ page }) => {
     await page.goto('/?lang=fr');
     await page.evaluate(() => document.fonts.ready);
